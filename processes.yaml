@@ -6,17 +6,18 @@
   module: C4bxMlK8d_wQ-QpXIIZLU8UWXu6Sd8PDJw7HN3nNE2I
   tags:
     - name: Name
-      value: llama-king
+      value: Llama-King
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
 - name: petition-history
-  file: build/llama-king.lua
+  file: build/text-history.lua
   resetModules: true
   directory: true
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: C4bxMlK8d_wQ-QpXIIZLU8UWXu6Sd8PDJw7HN3nNE2I
+  module: pD-cqtQHYf3e3K4uiFeZgXoMZIMBLcVOX8UBypESmGo
   tags:
     - name: Name
-      value: petition-history
+      value: Petition-History
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY

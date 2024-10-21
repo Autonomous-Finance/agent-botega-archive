@@ -39,7 +39,7 @@ _G.ao.env = {
 
 _G.CREATOR_PROCESS = "<Index>"
 _G.BENEFICIARY_ADDRESS = "<Beneficiary>"
-local petition_history = require "petition-history.main" -- require so that process handlers are loaded
+local petition_history = require "text-history.main" -- require so that process handlers are loaded
 
 
 local resetGlobals = function()

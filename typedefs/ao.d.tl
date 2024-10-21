@@ -18,7 +18,7 @@ global type MatchedHandler = function(msg: Message): boolean
 
 global record Handlers
   add: function
-  receive: function
+  receive: function(x: Message | MatchedHandler): Message
   record utils
     hasMatchingTag: function(tag: string, value: string): MatchedHandler
     hasMatchingTagOf: function(tag: string, values: {string}): MatchedHandler

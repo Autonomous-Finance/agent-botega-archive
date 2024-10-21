@@ -1,0 +1,14 @@
+
+- name: petition-embedding
+  file: build/llm-embedding.lua
+  resetModules: true
+  directory: true
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: d5i1D7MmP23Lmj0OdEAo329skLsbxXSWaNFh0R8xCbE
+  tags:
+    - name: Name
+      value: Petition-Embedding
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
+# TODO: Inference Workers

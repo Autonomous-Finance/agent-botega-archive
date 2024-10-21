@@ -1,77 +1,55 @@
+require('llama-king.const')
 local parse = require('llama-king.parse')
-local index = require('llama-king.index')
-local subprocess = require('llama-king.subprocess')
-
-local function getWallet(msg: Message): any
-  local otherWalletId = msg.Tags['Wallet-Id']
-  if otherWalletId ~= nil and parse.ValidateArweaveId(otherWalletId) == false then
-    return msg.reply({
-      Error = "Invalid Wallet Id",
-    })
-  end
-
-  local walletId = otherWalletId or msg.From
-  local entry = index.GetWalletProcess(walletId)
-
-  if entry.WalletId == nil then
-    return msg.reply({
-      Status = "Not Found",
-      ['Wallet-Id'] = walletId,
-    })
-  end
-
-  if entry.ProcessId == nil then
-    return msg.reply({
-      Status = "Pending",
-      ['Wallet-Id'] = entry.WalletId,
-    })
-  end
-
-  return msg.reply({
-    Status = "Success",
-    ['Wallet-Id'] = entry.WalletId,
-    ['Process-Id'] = entry.ProcessId,
-  })
-end
-
-local function createCustody(msg: Message): any
-  local walletId = msg.From
-
-  local existingEntry = index.GetWalletProcess(walletId)
-  if existingEntry.WalletId ~= nil then
-    return msg.reply({
-      Error = "Already Created",
-    })
-  end
-
-  index.InsertWallet(walletId)
-
-  local processId = subprocess.SpawnProcess(walletId)
-  subprocess.ConfigureProcess(processId, walletId)
-  subprocess.LoadSource(processId)
-
-  index.SetWalletProcess(walletId, processId)
-
-  msg.reply({
-    Status = "Complete",
-    ['Wallet-Id'] = walletId,
-    ['Process-Id'] = processId,
-  })
-end
+local pu = require('llama-king.petition-uniqueness')
+local pr = require('llama-king.petition-response')
+local pg = require('llama-king.petition-grade')
+local chat = require('llama-king.chat')
 
 local function info(msg: Message): any
-  local stats = index.GetWalletStats()
-
   msg.reply({
-    Protocol = "llama-king",
-    Total = tostring(stats.Total),
-    Active = tostring(stats.Active),
-    Pending = tostring(stats.Pending),
+    Protocol = "Llama-King",
+  })
+end
+
+local function petition(msg: Message): any
+  if msg.From ~= LLAMA_BANKER_PID then
+    print("Expected message from " .. LLAMA_BANKER_PID .. ", but got message from " .. msg.From)
+    return
+  end
+
+  local isValid, petitionOrErrorMessage = parse.ValidatePetition(msg)
+  if not isValid then
+    print("Petition validation failed: " .. petitionOrErrorMessage as string)
+    return
+  end
+  local validPetition = petitionOrErrorMessage as Petition
+
+  -- Uniqueness
+  local uniqueness = pu.RecordAndScorePetition(validPetition.Content)
+  chat.SendUniqueness(uniqueness, validPetition)
+
+  -- Response
+  local response = pr.RespondToPetition(validPetition.Content)
+  chat.SendResponse(response, validPetition)
+
+  -- Grade
+  local isGradeSuccess, grade = pg.GradeResponse(response)
+  if not isGradeSuccess then
+    chat.SendBadGrade(grade, validPetition)
+    grade = 1
+  end
+  
+  ao.send({
+    Target = LLAMA_BANKER_PID,
+    Action = 'Grade-Petition',
+    Grade = tostring(grade),
+    ['Original-Message'] = validPetition.OriginalMessageId,
+    ['Original-Sender'] = validPetition.OriginalSender,
+    ['Original-Sender-Name'] = validPetition.OriginalSenderName,
   })
 end
 
 return {
   Info = info,
-  GetWallet = getWallet,
-  CreateCustody = createCustody
+  Petition = petition,
 }

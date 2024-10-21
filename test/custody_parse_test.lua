@@ -11,9 +11,9 @@ _G.printVerb = function(level)
   end
 end
 
-local petition_history_parse = require "petition-history.parse"
+local petition_history_parse = require "text-history.parse"
 
-describe("petition-history.parse", function()
+describe("text-history.parse", function()
   setup(function()
   end)
 
