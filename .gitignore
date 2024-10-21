@@ -1,0 +1,6 @@
+node_modules
+apm_modules
+build-lua
+build
+.secret
+.vscode
