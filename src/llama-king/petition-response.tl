@@ -2,11 +2,11 @@ require('llama-king.const')
 local directory = require('aoform.directory')
 
 local responseWorkers = require('utils.worker-pool') ({
-  directory['response-worker-1'],
-  directory['response-worker-2'],
-  directory['response-worker-3'],
-  directory['response-worker-4'],
-  directory['response-worker-5'],
+  directory['llm-worker-response-1'],
+  directory['llm-worker-response-2'],
+  directory['llm-worker-response-3'],
+  directory['llm-worker-response-4'],
+  directory['llm-worker-response-5'],
 })
 
 local function setupWorkers()

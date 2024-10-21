@@ -2,11 +2,11 @@ require('llama-king.const')
 local directory = require('aoform.directory')
 
 local gradeWorkers = require('utils.worker-pool') ({
-  directory['grade-worker-1'],
-  directory['grade-worker-2'],
-  directory['grade-worker-3'],
-  directory['grade-worker-4'],
-  directory['grade-worker-5'],
+  directory['llm-worker-grade-1'],
+  directory['llm-worker-grade-2'],
+  directory['llm-worker-grade-3'],
+  directory['llm-worker-grade-4'],
+  directory['llm-worker-grade-5'],
 })
 
 local function setupWorkers()

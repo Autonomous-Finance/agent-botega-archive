@@ -1,5 +1,7 @@
 global PROCESS_WHITELIST: {string: boolean}
 
+local king = "fGGYZlK9OIAkTA7higUBFkXgYonWmAb0y5gqY-hH5cg"
+
 PROCESS_WHITELIST = {
-  [require('aoform.directory')['llama-king']] = true
+  [king] = true
 }

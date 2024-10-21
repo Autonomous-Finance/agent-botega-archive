@@ -2,7 +2,7 @@
 - name: petition-embedding
   file: build/llm-embedding.lua
   resetModules: true
-  directory: true
+  prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
   module: d5i1D7MmP23Lmj0OdEAo329skLsbxXSWaNFh0R8xCbE
   tags:

@@ -1,8 +1,8 @@
 require('llama-king.const') 
 local json = require('json')
 local directory = require('aoform.directory')
-local petitionEmbeddingPid = directory['petition-embedding']
-local petitionHistoryPid = directory['petition-history']
+local petitionEmbeddingPid = directory['llm-petition-embedding']
+local petitionHistoryPid = directory['main-petition-history']
 
 local function scoreUniqueness(distance: number): number
   return 1 / (1 + distance)
