@@ -1,6 +1,6 @@
-local parse = require('custody-creator.parse')
-local index = require('custody-creator.index')
-local subprocess = require('custody-creator.subprocess')
+local parse = require('llama-king.parse')
+local index = require('llama-king.index')
+local subprocess = require('llama-king.subprocess')
 
 local function getWallet(msg: Message): any
   local otherWalletId = msg.Tags['Wallet-Id']
@@ -63,7 +63,7 @@ local function info(msg: Message): any
   local stats = index.GetWalletStats()
 
   msg.reply({
-    Protocol = "Custody-Creator",
+    Protocol = "llama-king",
     Total = tostring(stats.Total),
     Active = tostring(stats.Active),
     Pending = tostring(stats.Pending),

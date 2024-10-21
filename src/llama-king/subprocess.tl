@@ -1,4 +1,4 @@
-require('custody-creator.const')
+require('llama-king.const')
 
 -- Returns the process ID of the spawned process
 local function spawnProcess(walletId: string): string

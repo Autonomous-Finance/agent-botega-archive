@@ -11,9 +11,9 @@ _G.printVerb = function(level)
   end
 end
 
-local custody_creator_index = require "custody-creator.index"
+local llama_king_index = require "llama-king.index"
 
-describe("custody-creator.index", function()
+describe("llama-king.index", function()
   setup(function()
   end)
 
@@ -21,72 +21,72 @@ describe("custody-creator.index", function()
   end)
 
   it("should initialize the DB", function()
-    local res = custody_creator_index.InitializeDb()
+    local res = llama_king_index.InitializeDb()
     assert.equal(0, res)
   end)
 
   it("should be empty", function()
-    local res = custody_creator_index.GetWalletStats()
+    local res = llama_king_index.GetWalletStats()
     assert.equal(0, res.Total)
     assert.equal(0, res.Active)
     assert.equal(0, res.Pending)
   end)
 
   it("should not get nonexistant wallet", function()
-    local res = custody_creator_index.GetWalletProcess("0x1234")
+    local res = llama_king_index.GetWalletProcess("0x1234")
     assert.is_nil(res.WalletId)
     assert.is_nil(res.ProcessId)
   end)
 
   it("should add a wallet", function()
-    local res = custody_creator_index.InsertWallet("0x1234")
+    local res = llama_king_index.InsertWallet("0x1234")
     assert.equal(0, res, "Failed to insert wallet")
   end)
 
   it("should have one pending", function()
-    local res = custody_creator_index.GetWalletStats()
+    local res = llama_king_index.GetWalletStats()
     assert.equal(1, res.Total)
     assert.equal(0, res.Active)
     assert.equal(1, res.Pending)
   end)
 
   it("should fail to insert the duplicate wallet", function()
-    local res = custody_creator_index.InsertWallet("0x1234")
+    local res = llama_king_index.InsertWallet("0x1234")
     assert.Not.equal(0, res)
   end)
 
   it("should only get wallet for unset process", function()
-    local res = custody_creator_index.GetWalletProcess("0x1234")
+    local res = llama_king_index.GetWalletProcess("0x1234")
     assert.equal("0x1234", res.WalletId)
     assert.is_nil(res.ProcessId)
   end)
 
   it("should not get the wallet's process", function()
-    local res = custody_creator_index.GetWalletProcess("0x5678")
+    local res = llama_king_index.GetWalletProcess("0x5678")
     assert.is_nil(res.WalletId)
     assert.is_nil(res.ProcessId)
   end)
 
   it("should set process for wallet", function()
-    local res = custody_creator_index.SetWalletProcess("0x1234", "0x5678")
+    local res = llama_king_index.SetWalletProcess("0x1234", "0x5678")
     assert.equal(0, res)
   end)
 
   it("should have one active", function()
-    local res = custody_creator_index.GetWalletStats()
+    local res = llama_king_index.GetWalletStats()
     assert.equal(1, res.Total)
     assert.equal(1, res.Active)
     assert.equal(0, res.Pending)
   end)
 
   it("should now get the wallet's process", function()
-    local res = custody_creator_index.GetWalletProcess("0x1234")
+    local res = llama_king_index.GetWalletProcess("0x1234")
     assert.equal("0x1234", res.WalletId)
     assert.equal("0x5678", res.ProcessId)
   end)
 
   it("should now get the process's wallet", function()
-    local res = custody_creator_index.GetProcessWallet("0x5678")
+    local res = llama_king_index.GetProcessWallet("0x5678")
     assert.equal("0x1234", res.WalletId)
     assert.equal("0x5678", res.ProcessId)
   end)

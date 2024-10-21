@@ -11,9 +11,9 @@ _G.printVerb = function(level)
   end
 end
 
-local custody_parse = require "custody.parse"
+local petition_history_parse = require "petition-history.parse"
 
-describe("custody.parse", function()
+describe("petition-history.parse", function()
   setup(function()
   end)
 
@@ -21,12 +21,12 @@ describe("custody.parse", function()
   end)
 
   it("should fail", function()
-    local res = custody_parse.validateArweaveId("0x1234")
+    local res = petition - history_parse.validateArweaveId("0x1234")
     assert.is_false(res)
   end)
 
   it("should pass on real address", function()
-    local res = custody_parse.validateArweaveId("0cQJ5Hd4oCaL57CWP-Pqe5_e0D4_ZDWuxKBgR9ke1SI")
+    local res = petition - history_parse.validateArweaveId("0cQJ5Hd4oCaL57CWP-Pqe5_e0D4_ZDWuxKBgR9ke1SI")
     assert.is_true(res)
   end)
 end)

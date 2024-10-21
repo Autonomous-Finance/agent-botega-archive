@@ -35,7 +35,7 @@ _G.ao.env = {
   }
 }
 
-local custody_creator = require "custody-creator.main" -- require so that process handlers are loaded
+local llama_king = require "llama-king.main" -- require so that process handlers are loaded
 
 
 local resetGlobals = function()
@@ -56,7 +56,7 @@ describe("greetings", function()
       Target = ao.id,
       From = "<Dummy>",
       Tags = {
-        Action = "Custody-Creator.Get-Wallet",
+        Action = "llama-king.Get-Wallet",
       }
     })
     assert.equal("Not Found", _G.LastMessage["<Dummy>"].Tags["Status"])

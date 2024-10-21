@@ -1,4 +1,4 @@
-require("custody.parse")
+require("petition-history.parse")
 
 local depositHistory: { StakeDeposit }
 local withdrawalHistory: { StakeWithdrawal }

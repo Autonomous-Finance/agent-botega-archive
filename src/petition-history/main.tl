@@ -1,6 +1,6 @@
-require('custody.const')
-require('custody.subscription')
-local handlers = require('custody.handlers')
+require('petition-history.const')
+require('petition-history.subscription')
+local handlers = require('petition-history.handlers')
 
 Handlers.add(
   'Info',

@@ -15,15 +15,12 @@ cyan build -u
 
 cd build-lua
 
-amalg.lua -s custody-creator/main.lua -o ../build/custody-creator.lua \
-    custody-creator.const custody-creator.parse custody-creator.index custody-creator.subprocess custody-creator.handlers \
+amalg.lua -s llama-king/main.lua -o ../build/llama-king.lua \
+    llama-king.const llama-king.parse llama-king.index llama-king.subprocess llama-king.handlers \
 
-amalg.lua -s custody/main.lua -o ../build/custody_src.lua \
+amalg.lua -s petition-history/main.lua -o ../build/petition-history.lua \
     utils.bint utils.tl-utils \
     subscribable.subscribable \
-    custody.const custody.handlers custody.ledger custody.parse custody.subscription custody.tokenconfig custody.transfer
-
-cd ../build
-lua ../scripts/build_send_custody_src.lua
+    petition-history.const petition-history.handlers petition-history.ledger petition-history.parse petition-history.subscription petition-history.tokenconfig petition-history.transfer
 
 # FINAL RESULT is build/main.lua

@@ -1,4 +1,4 @@
-local tokens = require("custody.tokenconfig")
+local tokens = require("petition-history.tokenconfig")
 local bint = require("utils.bint")()
 
 local function validateArweaveId(address: string | nil): boolean

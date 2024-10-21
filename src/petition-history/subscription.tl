@@ -1,5 +1,5 @@
 
-require('custody.const')
+require('petition-history.const')
 local createSubscribable = require('subscribable.subscribable')
 
 global Subscribable: TSubscribable

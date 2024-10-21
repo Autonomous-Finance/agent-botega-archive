@@ -1,12 +1,22 @@
-- name: custody-creator
-  # file: build/send_custody_src.lua
-  file: build/custody-creator.lua
-  # resetModules: true
-  # directory: true
+- name: llama-king
+  file: build/llama-king.lua
+  resetModules: true
+  directory: true
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
   module: C4bxMlK8d_wQ-QpXIIZLU8UWXu6Sd8PDJw7HN3nNE2I
   tags:
     - name: Name
-      value: Custody-Creator
+      value: llama-king
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+- name: petition-history
+  file: build/llama-king.lua
+  resetModules: true
+  directory: true
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: C4bxMlK8d_wQ-QpXIIZLU8UWXu6Sd8PDJw7HN3nNE2I
+  tags:
+    - name: Name
+      value: petition-history
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
