@@ -3,7 +3,8 @@
   resetModules: true
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: C4bxMlK8d_wQ-QpXIIZLU8UWXu6Sd8PDJw7HN3nNE2I
+  # AOS main build (once prepend)
+  module: yCHiMaF2IujRQRd94SeZo8BkSaqFRSvZv0E-VPaX_e8
   tags:
     - name: Name
       value: Llama-King
@@ -15,6 +16,7 @@
   resetModules: true
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  # sqlite-vec
   module: pD-cqtQHYf3e3K4uiFeZgXoMZIMBLcVOX8UBypESmGo
   tags:
     - name: Name

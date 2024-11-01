@@ -1,6 +1,12 @@
 require("llm-embedding.const")
-require(".Llama")
-
+global type LlamaType = record 
+  load: function(path: string): boolean
+  embed: function(text: string): string
+  setPrompt: function(prompt: string): boolean
+  add: function(name: string): boolean
+  run: function(tokens: number): string
+  next: function(): string
+end
 global Llama: LlamaType
 
 -- "eZFVj31sV6Ou8FRWqMVEQ4r-9vQqp4B3U-u2tisg_PM" // all-MiniLM-L6-v2.Q4_0.gguf
@@ -9,9 +15,18 @@ global Llama: LlamaType
 
 global ModelTxId = "flDEjvddFftn_2VoXBYPz44jeNoWgcQrVirBlmuARX4" -- mxbai-embed-large-v1-f16.gguf
 
+global IsInitialized: boolean
+IsInitialized = IsInitialized or false
+
 global function Init()
+  print("Initializing LLM Embedding")
   Llama = require(".Llama")
   Llama.load("/data/" .. ModelTxId)
+end
+
+if not IsInitialized then
+  Init()
+  IsInitialized = true
 end
 
 Handlers.add(

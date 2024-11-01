@@ -23,7 +23,7 @@ local function respondToPetition(petitionText: string): string
   local workerId = responseWorkers:getOrWaitAvailable();
   local req = ao.send({
     Target = workerId,
-    Action = "LLM.Inference",
+    Action = "LLM.Inference-Sentence",
     Data = petitionText,
   })
   local res = req.receive()

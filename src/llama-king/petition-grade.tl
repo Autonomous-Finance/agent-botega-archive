@@ -23,7 +23,7 @@ local function gradeResponse(responseText: string): (boolean, number)
   local workerId = gradeWorkers:getOrWaitAvailable();
   local req = ao.send({
     Target = workerId,
-    Action = "LLM.Inference",
+    Action = "LLM.Inference-Sentence",
     Data = responseText,
   })
   local res = req.receive()

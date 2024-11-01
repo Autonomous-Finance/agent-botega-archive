@@ -1,6 +1,12 @@
 require('llm-inference-worker.const')
-require(".Llama")
-
+global type LlamaType = record 
+  load: function(path: string): boolean
+  embed: function(text: string): string
+  set_prompt: function(prompt: string): boolean
+  add: function(name: string): boolean
+  run: function(tokens: number): string
+  next: function(): string
+end
 global Llama: LlamaType
 
 -- "dx3GrOQPV5Mwc1c-4HTsyq0s1TNugMf7XfIKJkyVQt8", // Random NFT metadata (1.7kb of JSON)
@@ -13,11 +19,20 @@ global Llama: LlamaType
 -- "jbx-H6aq7b3BbNCHlK50Jz9L-6pz9qmldrYXMwjqQVI", // Llama3 8B Instruct q8
 
 global ModelTxId = "ISrbGzQot05rs_HKC08O_SmkipYQnqgB1yC3mjZZeEo" -- Phi-3 Mini 4k Instruct
-global Prompt = ""
+global LlmPrompt = ""
+
+global IsInitialized: boolean
+IsInitialized = IsInitialized or false
 
 global function Init()
-  Llama = require(".Llama")
+  print("Initializing LLM Inference Worker")
+  Llama = require("llama")
   Llama.load("/data/" .. ModelTxId)
+end
+
+if not IsInitialized then
+  Init()
+  IsInitialized = true
 end
 
 Handlers.add(
@@ -32,8 +47,8 @@ Handlers.add(
       })
     end
 
-    Prompt = msg.Data
-    Llama.setPrompt(Prompt)
+    LlmPrompt = msg.Data
+    Llama.set_prompt(LlmPrompt)
     msg.reply({
       Action = "LLM.Setup-Prompt",
       Status = "Success"
@@ -78,7 +93,7 @@ Handlers.add(
       })
     end
     -- reset prompt
-    Llama.setPrompt(Prompt)
+    Llama.set_prompt(LlmPrompt)
     ao.send({
       Target = WORK_MASTER_PROCESS,
       Action = "Worker-Pool.Ready",

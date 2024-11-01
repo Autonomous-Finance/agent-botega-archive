@@ -1,3 +1,9 @@
+# Petition V2
+
+Check out the [Deploy.md](Deploy.md) for instructions on how to deploy the contracts.
+
+Original README.md below:
+
 # Starter Kit for *AO* Application Development with *Teal*
 
 This starter kit includes tooling that allows application developers on *AO* to use *Teal* - ***Lua* with strong typing**.

@@ -9,10 +9,13 @@
     "test": "npm run build && bash ./scripts/test.sh",
     "aos:main": "func() { aos ${1} --wallet ./.secret/wallet.json ; }; func",
     "aos:llm": "func() { aos ${1} --wallet ./.secret/wallet-llm.json ; }; func",
-    "deploy:main": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet.json)\" aoform apply",
-    "deploy:llm": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet-llm.json)\" aoform apply --file processes-llm.yaml",
+    "deploy:main": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet.json)\" aoform apply && npm run generate-directory",
+    "deploy:llm": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet-llm.json)\" aoform apply --file processes-llm.yaml && npm run generate-directory",
+    "deploy:llm-worker": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet-llm.json)\" aoform apply --file processes-llm-worker.yaml && npm run generate-directory",
     "apm-subscribable": "npx apm-tool download @autonomousfinance/subscribable && cp apm_modules/@autonomousfinance/subscribable/main.lua ./packages/subscribable/subscribable.lua",
-    "generate-wallet": "mkdir -p .secret && npx -yes @permaweb/wallet > ./.secret/wallet.json"
+    "generate-wallet:main": "mkdir -p .secret && npx -yes @permaweb/wallet > ./.secret/wallet.json",
+    "generate-directory": "node scripts/generate_global_directory.js",
+    "generate-processes:llm-worker": "node scripts/generate_llm_workers.js"
   },
   "keywords": [],
   "author": "",
