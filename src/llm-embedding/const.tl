@@ -1,7 +1,8 @@
 global PROCESS_WHITELIST: {string: boolean}
 
-local king = "fGGYZlK9OIAkTA7higUBFkXgYonWmAb0y5gqY-hH5cg"
+local directory = require('aoform.directory')
+local llama_king = directory['main-llama-king']
 
 PROCESS_WHITELIST = {
-  [king] = true
+  [llama_king] = true
 }

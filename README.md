@@ -1,6 +1,8 @@
 # Petition V2
 
-Check out the [Deploy.md](Deploy.md) for instructions on how to deploy the contracts.
+## Deployment
+
+You can run the deploy script [`./deploy.sh`](deploy.sh) or check out [Deploy.md](Deploy.md) for manual instructions.
 
 Original README.md below:
 

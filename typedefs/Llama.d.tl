@@ -1,4 +1,4 @@
-global type LlamaType = record 
+local type LlamaType = record 
   load: function(path: string): boolean
   embed: function(text: string): string
   setPrompt: function(prompt: string): boolean

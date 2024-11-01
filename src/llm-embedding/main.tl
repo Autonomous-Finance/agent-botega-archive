@@ -1,5 +1,5 @@
 require("llm-embedding.const")
-global type LlamaType = record 
+local type LlamaType1 = record 
   load: function(path: string): boolean
   embed: function(text: string): string
   setPrompt: function(prompt: string): boolean
@@ -7,7 +7,7 @@ global type LlamaType = record
   run: function(tokens: number): string
   next: function(): string
 end
-global Llama: LlamaType
+global LlamaE: LlamaType1
 
 -- "eZFVj31sV6Ou8FRWqMVEQ4r-9vQqp4B3U-u2tisg_PM" // all-MiniLM-L6-v2.Q4_0.gguf
 -- "kI8VWHU-5aFGKY6JXxxFYFx8PZy4p_kXczdOZdGK7vg" // nomic-embed-text-v1.5.Q4_0.gguf
@@ -20,8 +20,8 @@ IsInitialized = IsInitialized or false
 
 global function Init()
   print("Initializing LLM Embedding")
-  Llama = require(".Llama")
-  Llama.load("/data/" .. ModelTxId)
+  LlamaE = require(".Llama")
+  LlamaE.load("/data/" .. ModelTxId)
 end
 
 if not IsInitialized then
@@ -41,7 +41,7 @@ Handlers.add(
       })
     end
 
-    local embedding = Llama.embed(msg.Data)
+    local embedding = LlamaE.embed(msg.Data)
     msg.reply({
       Action = "LLM.Calculate-Embedding",
       Status = "Success",

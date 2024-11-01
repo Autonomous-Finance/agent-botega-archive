@@ -12,5 +12,5 @@ package.preload["aoform.directory"] = function()
 end
 ```
 4. `npm run deploy:main && npm run deploy:llm && npm run deploy:llm-worker`
-5. `npm run deploy:main` once again to set up the full directory
-6. `npm run aos:main` and run `Init()` function
+5. `npm run deploy:main` once again so it has access to the complete directory
+6. `npm run aos:main Llama-King` and execute the `Init()` function to setup the LLM inference workers

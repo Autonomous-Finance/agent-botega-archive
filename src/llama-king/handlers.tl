@@ -12,8 +12,8 @@ local function info(msg: Message): any
 end
 
 local function petition(msg: Message): any
-  if msg.From ~= LLAMA_BANKER_PID then
-    print("Expected message from " .. LLAMA_BANKER_PID .. ", but got message from " .. msg.From)
+  if not PROCESS_WHITELIST[msg.From] then
+    print("Unauthorized petition from " .. msg.From)
     return
   end
 
@@ -24,7 +24,7 @@ local function petition(msg: Message): any
   end
   local validPetition = petitionOrErrorMessage as Petition
 
-  -- Uniqueness
+  -- Uniqueness 0-5
   local uniqueness = pu.RecordAndScorePetition(validPetition.Content)
   chat.SendUniqueness(uniqueness, validPetition)
 
@@ -43,6 +43,7 @@ local function petition(msg: Message): any
     Target = LLAMA_BANKER_PID,
     Action = 'Grade-Petition',
     Grade = tostring(grade),
+    Uniqueness = tostring(uniqueness),
     ['Original-Message'] = validPetition.OriginalMessageId,
     ['Original-Sender'] = validPetition.OriginalSender,
     ['Original-Sender-Name'] = validPetition.OriginalSenderName,

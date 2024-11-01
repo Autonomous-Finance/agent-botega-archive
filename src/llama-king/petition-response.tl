@@ -1,7 +1,7 @@
 require('llama-king.const') 
 local directory = require('aoform.directory')
 
-local responseWorkers = require('utils.worker-pool') ({
+local responseWorkers = require('utils.worker-pool') ('llm-worker-response', {
   directory['llm-worker-response-1'],
   directory['llm-worker-response-2'],
   directory['llm-worker-response-3'],
@@ -24,9 +24,13 @@ local function respondToPetition(petitionText: string): string
   local req = ao.send({
     Target = workerId,
     Action = "LLM.Inference-Sentence",
+    ['Max-Tokens'] = '50',
     Data = petitionText,
   })
   local res = req.receive()
+  if res.Tags.Error ~= nil then
+    error("Response LLM.Inference-Sentence: " .. res.Tags.Error)
+  end
   local responseText = res.Data
 
   return responseText;

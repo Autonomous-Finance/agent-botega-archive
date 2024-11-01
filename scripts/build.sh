@@ -26,6 +26,7 @@ amalg.lua -s llm-embedding/main.lua -o ../build/llm-embedding.lua \
     llm-embedding.const
 
 amalg.lua -s llm-inference-worker/main.lua -o ../build/llm-inference-worker.lua \
+    utils.patch-reply \
     llm-inference-worker.const
 
 # FINAL RESULT is build/main.lua

@@ -1,13 +1,14 @@
+require('utils.patch-reply')
 require('llm-inference-worker.const')
-global type LlamaType = record 
+local type LlamaType2 = record 
   load: function(path: string): boolean
   embed: function(text: string): string
-  set_prompt: function(prompt: string): boolean
+  setPrompt: function(prompt: string): boolean
   add: function(name: string): boolean
   run: function(tokens: number): string
   next: function(): string
 end
-global Llama: LlamaType
+global Llama: LlamaType2
 
 -- "dx3GrOQPV5Mwc1c-4HTsyq0s1TNugMf7XfIKJkyVQt8", // Random NFT metadata (1.7kb of JSON)
 -- "XOJ8FBxa6sGLwChnxhF2L71WkKLSKq1aU5Yn5WnFLrY", // GPT-2 117M model.
@@ -18,8 +19,9 @@ global Llama: LlamaType
 -- "Pr2YVrxd7VwNdg6ekC0NXWNKXxJbfTlHhhlrKbAd1dA", // Llama3 8B Instruct q4
 -- "jbx-H6aq7b3BbNCHlK50Jz9L-6pz9qmldrYXMwjqQVI", // Llama3 8B Instruct q8
 
-global ModelTxId = "ISrbGzQot05rs_HKC08O_SmkipYQnqgB1yC3mjZZeEo" -- Phi-3 Mini 4k Instruct
-global LlmPrompt = ""
+global ModelTxId = "Pr2YVrxd7VwNdg6ekC0NXWNKXxJbfTlHhhlrKbAd1dA" -- Llama3 8B Instruct q4
+global LlmPrompt: string
+LlmPrompt = LlmPrompt or ""
 
 global IsInitialized: boolean
 IsInitialized = IsInitialized or false
@@ -35,6 +37,52 @@ if not IsInitialized then
   IsInitialized = true
 end
 
+-- #region Microsoft Phi3
+
+global function GenerateStage1PromptPhi(systemPrompt: string): string
+  print("GenerateStage1PromptPhi: systemPrompt=" .. systemPrompt)
+  local stage1Prompt = [[<|system|>
+]] .. systemPrompt ..  [[<|end|>
+<|user|>
+]]
+  print("GenerateStage1PromptPhi result: [[" .. stage1Prompt .. "]]")
+  return stage1Prompt
+end
+
+global function GenerateStage2PromptPhi(userPrompt: string): string
+  print("GenerateStage2PromptPhi: userPrompt=" .. userPrompt)
+  local stage2Prompt = userPrompt .. [[<|end|>
+<|assistant|>]]
+  print("GenerateStage2PromptPhi result: [[" .. stage2Prompt .. "]]")
+  return stage2Prompt
+end
+
+-- #endregion
+
+-- #region Meta Llama3
+
+global function GenerateStage1PromptL3(systemPrompt: string): string
+  print("GenerateStage1PromptL3: systemPrompt=" .. systemPrompt)
+  local stage1Prompt = [[<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+]] .. systemPrompt ..  [[<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+]]
+  print("GenerateStage1PromptL3 result: [[" .. stage1Prompt .. "]]")
+  return stage1Prompt
+end
+
+global function GenerateStage2PromptL3(userPrompt: string): string
+  print("GenerateStage2PromptL3: userPrompt=" .. userPrompt)
+  local stage2Prompt = userPrompt .. [[<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+]]
+  print("GenerateStage2PromptL3 result: [[" .. stage2Prompt .. "]]")
+  return stage2Prompt
+end
+
+-- #endregion
+
 Handlers.add(
   'LLM.Setup-Prompt',
   Handlers.utils.hasMatchingTag("Action", "LLM.Setup-Prompt"),
@@ -47,8 +95,10 @@ Handlers.add(
       })
     end
 
+    print("Setting LlmPrompt to: " .. msg.Data)
     LlmPrompt = msg.Data
-    Llama.set_prompt(LlmPrompt)
+    Llama.setPrompt(GenerateStage1PromptL3(LlmPrompt))
+
     msg.reply({
       Action = "LLM.Setup-Prompt",
       Status = "Success"
@@ -57,28 +107,50 @@ Handlers.add(
 )
 
 local endMatches = {
-  '. ',
-  '! ',
-  '? ',
+  '%a%. ',
+  '%a! ',
+  '%a%? ',
   '\n',
-  '<|'
+  -- '<|end|>',
+  '<|eot_id|>',
 }
 
-local function InferSentence(maxTokens: number): (boolean, string)
-  local foundEnd = false
+local function InferSentence(maxTokens: number): (string, string)
+  print("InferSentence: maxTokens=" .. maxTokens)
+
+  local foundEndMatch: string | nil = nil
   local stringBuild = ""
-  for _ = 1, maxTokens do
-    stringBuild = stringBuild .. Llama.next()
+  for i = 1, maxTokens do
+    local token = Llama.next()
+    if token == nil then
+      print("Token " .. i ..  " is <nil>")
+      break
+    end
+    stringBuild = stringBuild .. token
     for _, endMatch in ipairs(endMatches) do
       local matchEnd = stringBuild:find(endMatch)
       if matchEnd then
-        foundEnd = true
+        foundEndMatch = endMatch
+        print ("Token " .. i .. "(" .. token .. "): matched end '" .. foundEndMatch .. "'' at pos " .. matchEnd)
         break
       end
     end
+    if foundEndMatch then
+      break
+    end
   end
 
-  return foundEnd, stringBuild
+  local finalString: string
+  if foundEndMatch then
+    -- match all text before foundEndMatch
+    finalString = stringBuild:sub(1, stringBuild:find(foundEndMatch) + #foundEndMatch - 1)
+  else
+    finalString = stringBuild
+  end
+
+  print("InferSentence result: " .. finalString)
+
+  return foundEndMatch, finalString
 end
 
 Handlers.add(
@@ -92,8 +164,11 @@ Handlers.add(
         Error = "Unauthorized"
       })
     end
+
     -- reset prompt
-    Llama.set_prompt(LlmPrompt)
+    print("Resetting LLM prompt")
+    Llama.setPrompt(GenerateStage1PromptL3(LlmPrompt))
+
     ao.send({
       Target = WORK_MASTER_PROCESS,
       Action = "Worker-Pool.Ready",
@@ -113,11 +188,15 @@ Handlers.add(
       })
     end
 
-    Llama.add(msg.Data)
+    print("Adding stage 2 prompt")
+    Llama.add(GenerateStage2PromptL3(msg.Data))
     
     -- get from msg.Tags['Max-Tokens'], otherwise default to 100
+    local maxTokens = 100
     local maxTokensTag = msg.Tags['Max-Tokens']
-    local maxTokens = maxTokensTag and tonumber(maxTokensTag) or 100
+    if maxTokensTag then
+      maxTokens = tonumber(maxTokensTag)
+    end
     local _, inference = InferSentence(maxTokens)
 
     msg.reply({

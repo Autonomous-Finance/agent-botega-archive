@@ -10,7 +10,7 @@ if TextHistoryDb == nil then
 CREATE TABLE IF NOT EXISTS Text(
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   TimestampCreated INTEGER NOT NULL,
-  Text TEXT UNIQUE
+  Text TEXT
 );
 ]]
   TextHistoryDb:exec[[
@@ -21,30 +21,45 @@ CREATE VIRTUAL TABLE VecText USING vec0(
 ]]
 end
 
-local function insertText(text: string, embeddingCsv: string): number
+local function insertText(text: string, embeddingCsv: string): (number, number)
   -- insert into Text and VecText tables in a single transaction
-  local stmt = TextHistoryDb:prepare[[
+  local stmt1 = TextHistoryDb:prepare[[
 INSERT INTO Text(TimestampCreated, Text)
 VALUES(?, ?);
-INSERT INTO VecText(ID, TextEmbedding)
-VALUES(last_insert_rowid(), '[?]');
 ]]
 
-  if stmt == nil then
-    error("Failed to prepare statement")
+  if stmt1 == nil then
+    error("Failed to prepare stmt1")
   end
 
   local timestamp = os.time()
-  stmt:bind_values(
+  stmt1:bind_values(
     timestamp,
-    text,
-    embeddingCsv
+    text
   )
-  local textStep = stmt:step()
+  local textStep = stmt1:step()
   if textStep ~= sqlite.DONE then
-    return textStep
+    error(textStep)
   end
-  return stmt:finalize()
+  local fin1 = stmt1:finalize()
+
+  local stmt2 = TextHistoryDb:prepare[[
+INSERT INTO VecText(ID, TextEmbedding)
+VALUES(last_insert_rowid(), ?);
+]]
+  if stmt2 == nil then
+    error("Failed to prepare stmt2")
+  end
+  stmt2:bind_values(
+    '[' .. embeddingCsv .. ']'
+  )
+  local vecStep = stmt2:step()
+  if vecStep ~= sqlite.DONE then
+    error(vecStep)
+  end
+  local fin2 = stmt2:finalize()
+
+  return fin1, fin2
 end
 
 local function searchEmbeddingDistances(embeddingCsv: string, limit: number): {number}
@@ -53,18 +68,21 @@ select
   Id,
   distance
 from VecText
-where TextEmbedding match '[?]'
+where TextEmbedding match ?
 order by distance
 limit ?;
 ]]
   if stmt == nil then
     error("Failed to prepare statement")
   end
-  stmt:bind_values(embeddingCsv, limit)
+  stmt:bind_values(
+    '[' .. embeddingCsv .. ']',
+    limit
+  )
   
   local distances = {}
   while stmt:step() == sqlite.ROW do
-    table.insert(distances, stmt:get_value(0) as number)
+    table.insert(distances, stmt:get_value(1) as number)
   end
   stmt:finalize()
 

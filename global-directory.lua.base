@@ -1,0 +1,6 @@
+package.preload["aoform.directory"] = function()
+  return {
+    ["main-llama-king"] = "placeholder1",
+    ["main-petition-history"] = "placeholder2",
+  }
+end
