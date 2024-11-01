@@ -38,6 +38,8 @@ local function petition(msg: Message): any
     chat.SendBadGrade(grade, validPetition)
     grade = 1
   end
+
+  print("Unique: " .. uniqueness .. ", Grade: " .. grade)
   
   ao.send({
     Target = LLAMA_BANKER_PID,

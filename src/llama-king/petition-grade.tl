@@ -1,13 +1,15 @@
 require('llama-king.const') 
 local directory = require('aoform.directory')
 
-local gradeWorkers = require('utils.worker-pool') ('llm-worker-grade', {
-  directory['llm-worker-grade-1'],
-  directory['llm-worker-grade-2'],
-  directory['llm-worker-grade-3'],
-  directory['llm-worker-grade-4'],
-  directory['llm-worker-grade-5'],
-})
+local gradeWorkerIds = {}
+for i = 1, WORKER_COUNT_LLM_GRADE do
+  table.insert(gradeWorkerIds, directory['llm-worker-grade-' .. i])
+end
+
+local gradeWorkers = require('utils.worker-pool') (
+  'llm-worker-grade',
+  gradeWorkerIds
+)
 
 local function setupWorkers()
   for _, worker in ipairs(gradeWorkers.workers) do
@@ -24,7 +26,7 @@ local function gradeResponse(responseText: string): (boolean, number)
   local req = ao.send({
     Target = workerId,
     Action = "LLM.Inference-Sentence",
-    ['Max-Tokens'] = '5',
+    ['Max-Tokens'] = '10',
     Data = responseText,
   })
   local res = req.receive()
@@ -42,8 +44,9 @@ local function gradeResponse(responseText: string): (boolean, number)
     print("Grade LLM.Inference-Sentence: gradeText is empty")
     return false, 0
   end
-  -- Find the digit in the first spot
-  local gradeNumber = tonumber(gradeText:sub(1, 1))
+  -- Find the first digit
+  local gradeDigit = gradeText:match('%d')
+  local gradeNumber = tonumber(gradeDigit)
 
   if type(gradeNumber) ~= 'number' then
     print("Grade LLM.Inference-Sentence: gradeNumber is not a number")

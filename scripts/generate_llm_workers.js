@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import yaml from 'js-yaml';
 
 const workerTypes = ['response', 'grade']
-const workerCount = 1;
+const workerCount = 10;
 const processFile = 'processes-llm-worker.yaml'
 
 async function main() {
@@ -15,10 +15,9 @@ async function main() {
         resetModules: false,
         prerun: 'global-directory.lua',
         scheduler: '_GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA',
-        // Old Llama Module
-        module: 'BlucTh6AJQvcbhNPa1t1UpNgHTM7UEmR0czYdAdCxXg',
-        // // New Llama Module
-        // module: '7eiZkMWDUQmY1SBIpumzYR5_XhVMbnjmA27Xbyt4QxU',
+        // module: 'BlucTh6AJQvcbhNPa1t1UpNgHTM7UEmR0czYdAdCxXg', // Old Llama Module
+        module: 'yyghqOorzZZxuEaILaBVVt2BHkZoujCTxKj-_atX0SE', // Old Llama Module (Patched memory issue)
+        // module: '7eiZkMWDUQmY1SBIpumzYR5_XhVMbnjmA27Xbyt4QxU', // New Llama Module (aos main)
         tags: [
           {
             name: 'Name',

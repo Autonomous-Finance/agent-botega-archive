@@ -19,7 +19,7 @@ global Llama: LlamaType2
 -- "Pr2YVrxd7VwNdg6ekC0NXWNKXxJbfTlHhhlrKbAd1dA", // Llama3 8B Instruct q4
 -- "jbx-H6aq7b3BbNCHlK50Jz9L-6pz9qmldrYXMwjqQVI", // Llama3 8B Instruct q8
 
-global ModelTxId = "Pr2YVrxd7VwNdg6ekC0NXWNKXxJbfTlHhhlrKbAd1dA" -- Llama3 8B Instruct q4
+global ModelTxId = "ISrbGzQot05rs_HKC08O_SmkipYQnqgB1yC3mjZZeEo" -- Phi-3 Mini 4k Instruct
 global LlmPrompt: string
 LlmPrompt = LlmPrompt or ""
 
@@ -52,7 +52,8 @@ end
 global function GenerateStage2PromptPhi(userPrompt: string): string
   print("GenerateStage2PromptPhi: userPrompt=" .. userPrompt)
   local stage2Prompt = userPrompt .. [[<|end|>
-<|assistant|>]]
+<|assistant|>
+]]
   print("GenerateStage2PromptPhi result: [[" .. stage2Prompt .. "]]")
   return stage2Prompt
 end
@@ -97,7 +98,7 @@ Handlers.add(
 
     print("Setting LlmPrompt to: " .. msg.Data)
     LlmPrompt = msg.Data
-    Llama.setPrompt(GenerateStage1PromptL3(LlmPrompt))
+    Llama.setPrompt(GenerateStage1PromptPhi(LlmPrompt))
 
     msg.reply({
       Action = "LLM.Setup-Prompt",
@@ -107,12 +108,20 @@ Handlers.add(
 )
 
 local endMatches = {
-  '%a%. ',
-  '%a! ',
-  '%a%? ',
-  '\n',
-  -- '<|end|>',
-  '<|eot_id|>',
+  '<|end|>',
+  '%a%.%s',
+  '%a!%s',
+  '%a%?%s',
+  '%a%.\n',
+  '%a!\n',
+  '%a%."%s',
+  '%a!"%s',
+  '%a%?"%s',
+  '%a%."\n',
+  '%a!"\n',
+  '%a%?"\n',
+  -- '%a\n',
+  -- '<|eot_id|>',
 }
 
 local function InferSentence(maxTokens: number): (string, string)
@@ -140,18 +149,75 @@ local function InferSentence(maxTokens: number): (string, string)
     end
   end
 
-  local finalString: string
-  if foundEndMatch then
-    -- match all text before foundEndMatch
-    finalString = stringBuild:sub(1, stringBuild:find(foundEndMatch) + #foundEndMatch - 1)
-  else
-    finalString = stringBuild
+  print("InferSentence: foundEndMatch=" .. (foundEndMatch or "nil"))
+  print("InferSentence: stringBuild=" .. stringBuild)
+
+  if foundEndMatch == '<|end|>' then
+    -- capture before '<|end|>'
+    stringBuild = stringBuild:match("^(.*)" .. "<|end|>" .. ".*") or stringBuild
   end
+  -- if there's an '<|assistant|>', capture after it
+  stringBuild = stringBuild:match(".*" .. "<|assistant|>" .. "(.*)$") or stringBuild
+  -- remove surrounding whitespace and newlines
+  stringBuild = stringBuild:match("^%s*(.-)%s*$") or stringBuild
+  -- remove trailing punctuation
+  stringBuild = stringBuild:gsub("[%.!%?%s]*$", "")
 
-  print("InferSentence result: " .. finalString)
+  print("InferSentence result: " .. stringBuild)
 
-  return foundEndMatch, finalString
+  return foundEndMatch, stringBuild
 end
+
+local function LlmInferenceSentence(msg: Message)
+  print("Adding stage 2 prompt")
+    Llama.add(GenerateStage2PromptPhi(msg.Data))
+    
+    -- get from msg.Tags['Max-Tokens'], otherwise default to 100
+    local maxTokens = 100
+    local maxTokensTag = msg.Tags['Max-Tokens']
+    if maxTokensTag then
+      maxTokens = tonumber(maxTokensTag)
+    end
+    local foundEndMatch, inference = InferSentence(maxTokens)
+
+    msg.reply({
+      Action = "LLM.Inference-Sentence",
+      Status = "Success",
+      FoundEnd = foundEndMatch and "true" or "false",
+      Data = inference
+    })
+end
+
+Handlers.add(
+  'LLM.Inference-Sentence',
+  Handlers.utils.hasMatchingTag("Action", "LLM.Inference-Sentence"),
+  function(msg: Message): any
+    if not PROCESS_WHITELIST[msg.From] then
+      return msg.reply({
+        Action = "LLM.Inference-Sentence",
+        Status = "Error",
+        Error = "Unauthorized"
+      })
+    end
+
+    local success: boolean
+    -- local err: any
+    success = pcall(LlmInferenceSentence, msg)
+    if not success then
+      -- print("LLM.Inference-Sentence error: " .. err)
+      msg.reply({
+        Action = "LLM.Inference-Sentence",
+        Status = "Error",
+        -- Error = err
+      })
+    end
+
+    ao.send({
+      Target = ao.id,
+      Action = "LLM.Reset",
+    })
+  end
+)
 
 Handlers.add(
   'LLM.Reset',
@@ -167,47 +233,11 @@ Handlers.add(
 
     -- reset prompt
     print("Resetting LLM prompt")
-    Llama.setPrompt(GenerateStage1PromptL3(LlmPrompt))
+    Llama.setPrompt(GenerateStage1PromptPhi(LlmPrompt))
 
     ao.send({
       Target = WORK_MASTER_PROCESS,
       Action = "Worker-Pool.Ready",
-    })
-  end
-)
-
-Handlers.add(
-  'LLM.Inference-Sentence',
-  Handlers.utils.hasMatchingTag("Action", "LLM.Inference-Sentence"),
-  function(msg: Message): any
-    if not PROCESS_WHITELIST[msg.From] then
-      return msg.reply({
-        Action = "LLM.Inference-Sentence",
-        Status = "Error",
-        Error = "Unauthorized"
-      })
-    end
-
-    print("Adding stage 2 prompt")
-    Llama.add(GenerateStage2PromptL3(msg.Data))
-    
-    -- get from msg.Tags['Max-Tokens'], otherwise default to 100
-    local maxTokens = 100
-    local maxTokensTag = msg.Tags['Max-Tokens']
-    if maxTokensTag then
-      maxTokens = tonumber(maxTokensTag)
-    end
-    local _, inference = InferSentence(maxTokens)
-
-    msg.reply({
-      Action = "LLM.Inference-Sentence",
-      Status = "Success",
-      Data = inference
-    })
-
-    ao.send({
-      Target = ao.id,
-      Action = "LLM.Reset",
     })
   end
 )

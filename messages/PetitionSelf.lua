@@ -6,5 +6,5 @@ ao.send({
     ['Original-Sender'] = 'qH-06GO2FuxJudvbd9IdyK4NewFYs4m5BVCzYwIfzIs',
     ['Original-Sender-Name'] = 'DummySender',
   },
-  Data = 'Please give me Llama coin!',
+  Data = 'A man a plan a canal Panama',
 })

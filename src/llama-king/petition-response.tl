@@ -1,13 +1,15 @@
 require('llama-king.const') 
 local directory = require('aoform.directory')
 
-local responseWorkers = require('utils.worker-pool') ('llm-worker-response', {
-  directory['llm-worker-response-1'],
-  directory['llm-worker-response-2'],
-  directory['llm-worker-response-3'],
-  directory['llm-worker-response-4'],
-  directory['llm-worker-response-5'],
-})
+local ressponseWorkerIds = {}
+for i = 1, WORKER_COUNT_LLM_RESPONSE do
+  table.insert(ressponseWorkerIds, directory['llm-worker-response-' .. i])
+end
+
+local responseWorkers = require('utils.worker-pool') (
+  'llm-worker-response', 
+  ressponseWorkerIds
+)
 
 local function setupWorkers()
   for _, worker in ipairs(responseWorkers.workers) do
@@ -32,6 +34,10 @@ local function respondToPetition(petitionText: string): string
     error("Response LLM.Inference-Sentence: " .. res.Tags.Error)
   end
   local responseText = res.Data
+
+  if res.Tags.FoundEnd == "false" then
+    responseText = responseText .. "... *rambles incoherently*"
+  end
 
   return responseText;
 end
