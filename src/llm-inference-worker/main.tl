@@ -157,9 +157,9 @@ local function InferSentence(maxTokens: number): (string, string)
     stringBuild = stringBuild:match("^(.*)" .. "<|end|>" .. ".*") or stringBuild
   end
   -- if there's an '<|assistant|>', capture after it
-  stringBuild = stringBuild:match(".*" .. "<|assistant|>" .. "(.*)$") or stringBuild
+  stringBuild = stringBuild:match("%s*" .. "<|assistant|>" .. "(.*)$") or stringBuild
   -- remove surrounding whitespace and newlines
-  stringBuild = stringBuild:match("^%s*(.-)%s*$") or stringBuild
+  stringBuild = stringBuild:gsub("^%s*", ""):gsub("%s*$", "")
   -- remove trailing punctuation
   stringBuild = stringBuild:gsub("[%.!%?%s]*$", "")
 
