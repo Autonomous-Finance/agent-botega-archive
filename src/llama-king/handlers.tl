@@ -30,13 +30,20 @@ local function petition(msg: Message): any
 
   -- Response
   local response = pr.RespondToPetition(validPetition.Content)
-  chat.SendResponse(response, validPetition)
 
-  -- Grade
-  local isGradeSuccess, grade = pg.GradeResponse(response)
-  if not isGradeSuccess then
-    chat.SendBadGrade(grade, validPetition)
-    grade = 1
+  local grade: number = 1
+  if not response or response.len() <= 3 then
+    chat.SendBadResponse(validPetition)
+  else 
+    chat.SendResponse(response, validPetition)
+
+    -- Grade
+    local isGradeSuccess, maybeGrade = pg.GradeResponse(response)
+    if not isGradeSuccess then
+      chat.SendWeirdGrade(maybeGrade, validPetition)
+    else
+      grade = maybeGrade
+    end
   end
 
   print("Unique: " .. uniqueness .. ", Grade: " .. grade)

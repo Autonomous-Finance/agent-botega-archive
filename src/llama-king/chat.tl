@@ -32,8 +32,13 @@ end
 
 local function sendResponse(response: string, petition: Petition)
   local message = "Dear " .. (petition.OriginalSenderName or petition.OriginalSender) .. ", witness my response: " .. response
-  .. "... now please let me think carefully how much Llama Coin that will earn you..."
+  .. "... now allow me to draft my recommendation to the Llama Banker..."
   sendChatLlamaFed(message, nil)
+end
+
+local function sendBadResponse(petition: Petition)
+  local message = "Dear " .. (petition.OriginalSenderName or petition.OriginalSender) .. ", your submission leaves me at a total loss for words..."
+  sendChatLlamaFed(message, petition.OriginalSender)
 end
 
 local function sendBadGrade(grade: number, petition: Petition)
@@ -52,6 +57,7 @@ end
 return {
   SendUniqueness = sendUniqueness,
   SendResponse = sendResponse,
+  SendBadResponse = sendBadResponse,
   SendBadGrade = sendBadGrade,
   SendWeirdGrade = sendWeirdGrade,
 }
