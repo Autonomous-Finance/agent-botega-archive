@@ -32,9 +32,9 @@ local function petition(msg: Message): any
   local response = pr.RespondToPetition(validPetition.Content)
 
   local grade: number = 1
-  if not response or response.len() <= 3 then
+  if not response or response:len() <= 3 then
     chat.SendBadResponse(validPetition)
-  else 
+  else
     chat.SendResponse(response, validPetition)
 
     -- Grade
