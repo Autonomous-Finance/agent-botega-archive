@@ -8,7 +8,7 @@ local function validateArweaveId(address: string): boolean
 end
 
 local function ValidatePetition(msg: Message): (boolean, Petition | string)
-	local originalMessageId = msg.Tags['Original-Message-Id']
+	local originalMessageId = msg.Tags['Original-Message']
 	if not originalMessageId then
 		return false, "Original message id is required"
 	end
