@@ -41,6 +41,7 @@ local function petition(msg: Message): any
     local isGradeSuccess, maybeGrade = pg.GradeResponse(response)
     if not isGradeSuccess then
       chat.SendWeirdGrade(maybeGrade, validPetition)
+      grade = maybeGrade or 1
     else
       grade = maybeGrade
     end
