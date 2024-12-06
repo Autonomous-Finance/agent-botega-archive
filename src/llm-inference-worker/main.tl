@@ -1,5 +1,18 @@
 require('utils.patch-reply')
-require('llm-inference-worker.const')
+
+
+global WORK_MASTER_PROCESS: string
+global PROCESS_WHITELIST: {string: boolean}
+
+local directory = require('aoform.directory')
+local agent_main = directory['main-agent']
+
+WORK_MASTER_PROCESS = agent_main
+PROCESS_WHITELIST = {
+  [agent_main] = true
+}
+
+
 local type LlamaType2 = record 
   load: function(path: string): boolean
   embed: function(text: string): string
@@ -11,7 +24,7 @@ end
 global Llama: LlamaType2
 global Owner: string
 
-global ModelTxId = "rZ-B83MGQSwMACsMQOT9K3N8Auq-hiH9y0Ruk4vPnW4" -- smoll llm 138m
+global ModelTxId = "gyxsYaH_0hvhtZki475W0iHbV5GLtjngv_LhDGui-rk" -- starcannon
 global LlmPrompt: string
 LlmPrompt = LlmPrompt or ""
 
@@ -24,10 +37,10 @@ global function Init()
   Llama.load("/data/" .. ModelTxId)
 end
 
-if not IsInitialized then
-  Init()
-  IsInitialized = true
-end
+-- if not IsInitialized then
+--   Init()
+--   IsInitialized = true
+-- end
 
 
 local function InferSentence(maxTokens: number): (string, string)

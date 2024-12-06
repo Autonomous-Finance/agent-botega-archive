@@ -9,18 +9,20 @@ fi
 # GENERATE LUA in /build-lua
 mkdir -p ./build
 mkdir -p ./build-lua
+cp -r src/embedding-db ./build-lua
 
 # build teal
 cyan build -u
 
 cd build-lua
 
-amalg.lua -s llama-king/main.lua -o ../build/llama-king.lua \
-    utils.worker-pool \
-    llama-king.chat llama-king.const llama-king.handlers llama-king.parse llama-king.petition-grade llama-king.petition-response llama-king.petition-uniqueness llama-king.types \
+amalg.lua -s agent-botega/main.lua -o ../build/agent-botega.lua \
+    agent-botega.main
 
-amalg.lua -s text-history/main.lua -o ../build/text-history.lua \
-    text-history.const text-history.database text-history.handlers text-history.parse text-history.types
+
+amalg.lua -s embedding-db/main.lua -o ../build/embedding-db.lua \
+    embedding-db.db.sqlschema embedding-db.db.utils \
+    embedding-db.handlers embedding-db.queries
 
 amalg.lua -s llm-embedding/main.lua -o ../build/llm-embedding.lua \
     llm-embedding.const

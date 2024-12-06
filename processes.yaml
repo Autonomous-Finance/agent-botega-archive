@@ -1,5 +1,5 @@
-- name: llama-king
-  file: build/llama-king.lua
+- name: agent
+  file: build/agent-botega.lua
   resetModules: true
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
@@ -7,12 +7,12 @@
   module: yCHiMaF2IujRQRd94SeZo8BkSaqFRSvZv0E-VPaX_e8
   tags:
     - name: Name
-      value: Llama-King
+      value: Agent-Botega
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
 
-- name: petition-history
-  file: build/text-history.lua
+- name: agent-db
+  file: build/embedding-db.lua
   resetModules: true
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
@@ -20,6 +20,6 @@
   module: pD-cqtQHYf3e3K4uiFeZgXoMZIMBLcVOX8UBypESmGo
   tags:
     - name: Name
-      value: Petition-History
+      value: Embedding-DB
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY

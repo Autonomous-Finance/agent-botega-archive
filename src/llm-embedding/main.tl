@@ -1,4 +1,6 @@
 require("llm-embedding.const")
+local json = require("json")
+
 local type LlamaType1 = record 
   load: function(path: string): boolean
   embed: function(text: string): string
@@ -41,11 +43,18 @@ Handlers.add(
       })
     end
 
-    local embedding = LlamaE.embed(msg.Data)
+    local embeddingString = LlamaE.embed(msg.Data)
+    local embeddingTable = {}
+    for number in string.gmatch(embeddingString, "([^,]+)") do
+      table.insert(embeddingTable, tonumber(number))
+    end
+
+    -- Encode the table as a JSON array
+    local embeddingJson = json.encode(embeddingTable)
     msg.reply({
       Action = "LLM.Calculate-Embedding",
       Status = "Success",
-      Data = embedding
+      Data = embeddingJson
     })
   end
 )

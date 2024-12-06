@@ -1,8 +1,8 @@
 global PROCESS_WHITELIST: {string: boolean}
 
 local directory = require('aoform.directory')
-local llama_king = directory['main-llama-king']
+local agent_botega = directory['main-agent']
 
 PROCESS_WHITELIST = {
-  [llama_king] = true
+  [agent_botega] = true
 }

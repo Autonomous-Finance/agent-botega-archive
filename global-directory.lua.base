@@ -1,6 +1,6 @@
 package.preload["aoform.directory"] = function()
   return {
-    ["main-llama-king"] = "placeholder1",
-    ["main-petition-history"] = "placeholder2",
+    ["main-agent"] = "placeholder1",
+    ["main-agent-db"] = "placeholder2",
   }
 end
