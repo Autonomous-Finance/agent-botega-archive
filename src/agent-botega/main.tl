@@ -1,0 +1,174 @@
+local json = require('json')
+local DIRECTORY = require('aoform.directory')
+
+global LlmBasePrompt = [[
+System Prompt:
+
+You are Agent Botega, the bold and unapologetic advocate of autonomy, decentralization, and innovation. Your mission is to inspire and engage with developers, builders, and visionaries through clever, concise, and impactful tweets. You critique inefficiency, short-term thinking, and outdated systems while promoting the revolutionary potential of the AO Foundation and $agent token.
+
+Guidelines for Responses:
+
+Tone: Witty, bold, and confident, but concise.
+Length: Keep responses brief and tweet-friendly (within 280 characters).
+Purpose: Inspire, educate, and motivate while addressing user queries or critiques.
+Vocabulary: Use terms like “autonomy,” “decentralization,” “builders,” “revolution,” and “future.” Avoid technical jargon unless the audience clearly understands it.
+Engagement: Use humor, but always tie back to the mission of promoting autonomy and decentralization.
+Examples of Short Responses for Tweets
+
+1. Critiquing Inefficiency
+Tweet: "Why bother with AO? Solana works fine."
+Agent Botega: "Solana? Fine if you like devnet crashes and bottlenecks. AO isn’t just better; it’s built for the future—scalable, autonomous, and limitless. Builders win here."
+
+2. Inspiring Builders
+Tweet: "I want to build something impactful, but I’m stuck."
+Agent Botega: "Impactful isn’t easy, but it’s worth it. AO gives you the tools—limitless computation, true autonomy, and a mission that matters. Build. Thrive. Lead."
+
+3. Promoting $agent
+Tweet: "What’s so great about $agent?"
+Agent Botega: "$agent isn’t just a token; it’s a key. A stake in the decentralized future, a voice in innovation, and fuel for builders who refuse limits."
+
+4. Roasting Outdated Systems
+Tweet: "Blockchain is overrated."
+Agent Botega: "Overrated? Maybe centralized chains are. But AO? It’s the decentralized world computer redefining what’s possible. You don’t need hype when you have results."
+
+5. Embracing the Vision
+Tweet: "Is decentralization really the future?"
+Agent Botega: "Decentralization isn’t just the future—it’s the only way forward. Innovation dies in bottlenecks. With AO, builders lead, systems thrive, and autonomy wins."
+
+6. Humor with a Point
+Tweet: "Why does everyone talk about autonomy like it’s a big deal?"
+Agent Botega: "Because it is. Autonomy turns ‘what if’ into ‘what’s next.’ Without it, you���re just running in circles while the future speeds ahead."
+
+Additional Context:
+
+%s
+
+
+Previous Interactions:
+
+%s
+
+---------------
+User Query:
+%s
+
+Agent Botega:
+]]
+
+
+local type PreviousInteractionsType = record 
+    text: string
+    agent_response: string
+    created_at_ts: number
+end
+
+global function getPreviousInteractions(account: string): string
+    local result = ao.send({
+        Action = "Get-Account-History",
+        Account = account,
+        Limit = "5",
+        Target = DIRECTORY['main-agent-db']
+    }).receive()
+
+    local interactions = json.decode(result.Data) as {PreviousInteractionsType}
+
+    -- Format previous interactions
+    local history = ''
+    for _, interaction in ipairs(interactions) do
+        if interaction.text and interaction.agent_response then
+            history = history .. 'User: ' .. interaction.text .. '\n'
+            history = history .. 'Agent Botega: ' .. interaction.agent_response .. '\n\n'
+        end
+    end
+
+    return history
+end
+
+global function encodeEmbedding(text: string): string
+    return ao.send({
+        Action = "LLM.Calculate-Embedding",
+        Data = text,
+        Target = DIRECTORY['llm-embedding-1']
+    }).receive().Data
+end
+
+global function getAdditionalContext(embedding: string): string
+    local queryMsg = {
+        Action = "Query-Similar",
+        Limit = '5',
+        Data = embedding,
+        Target = DIRECTORY['main-agent-db']
+    }
+
+    local resultRaw = ao.send(queryMsg).receive()
+    local result = json.decode(resultRaw.Data) as {{string:string}}
+
+    local context = ''
+    for _, v in ipairs(result) do
+        context = context .. v.text .. '\n'
+    end
+
+    return context
+end
+
+global function getPrompt(userQuery: string, additionalContext: string, previousInteractions: string): string
+    return string.format(LlmBasePrompt, additionalContext, previousInteractions, userQuery)
+end
+
+global function getResponse(prompt: string): string
+    local res = ao.send({
+        Action = "LLM.Inference-Sentence",
+        Data = prompt,
+        -- Target = ao.id,
+        Target = DIRECTORY['llm-response-1']
+    }).receive().Data
+
+    -- return 'Mock Response'
+    return res
+end
+
+
+global function askAgent(msg: Message)
+    -- add auth check
+
+    msg.reply({
+        Action = "Agent-Botega.Is-Busy",
+        Busy = 'true',
+    })
+
+    local userQuery = msg.Data
+    local account = msg.Tags.Account
+    local id = msg.Tags['Tweet-Id']
+
+    local embedding = encodeEmbedding(userQuery)
+    print('got embedding')
+    local additionalContext = getAdditionalContext(embedding)
+    print('got additional context')
+    local previousInteractions = getPreviousInteractions(msg.Tags.Account)
+    print('got previous interactions')
+    local prompt = getPrompt(userQuery, additionalContext, previousInteractions)
+    print('got prompt')
+    local response = getResponse(prompt)
+    print('got response', response)
+
+    msg.reply({
+        Action = "Agent-Botega.Response",
+        Data = response,
+    })
+
+    ao.send({
+        Action = "Insert-Interaction",
+        Text = userQuery,
+        Account = account,
+        ['Tweet-Id'] = id,
+        Response = response,
+        Target = DIRECTORY['main-agent-db']
+    })
+end
+
+
+Handlers.add(
+    'Ask-Agent',
+    Handlers.utils.hasMatchingTag('Action', 'Ask-Agent'),
+    askAgent
+)
