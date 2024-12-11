@@ -1,10 +1,21 @@
 local M = {}
+local directory = require('aoform.directory')
 
 local dbUtils = require('embedding-db.db.utils')
 local json = require("json")
 function M.insertContext(msg)
     assert(msg.Tags.Text, "Text is required for context insertion")
-    assert(msg.Data, "Embedding is required for context insertion")
+
+    local embedding = msg.Data
+    if msg.Tags['Retrieve-Embedding'] == 'true' then
+        print("Retrieving embedding")
+        local embeddingMsg = ao.send({
+            Action = "LLM.Calculate-Embedding",
+            Data = msg.Tags.Text,
+            Target = directory['embedding-embedding-1']
+        }).receive()
+        embedding = embeddingMsg.Data
+    end
 
     local timestamp = os.time()
 
@@ -31,7 +42,7 @@ function M.insertContext(msg)
 
     vec_stmt:bind_names({
         id = context_id,
-        embedding = msg.Data
+        embedding = embedding
     })
 
     dbUtils.execute(vec_stmt)

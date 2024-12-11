@@ -1,6 +1,16 @@
 local json = require('json')
 local DIRECTORY = require('aoform.directory')
 
+-- Initialize workers
+local workers = require('agent-botega.workers')
+global WorkerState: {string: WorkerStatus}
+
+if not WorkerState then
+    WorkerState = {}
+end
+workers:initialize(WorkerState)
+
+
 global LlmBasePrompt = [[
 System Prompt:
 
@@ -88,7 +98,7 @@ global function encodeEmbedding(text: string): string
     return ao.send({
         Action = "LLM.Calculate-Embedding",
         Data = text,
-        Target = DIRECTORY['llm-embedding-1']
+        Target = DIRECTORY['embedding-embedding-1']
     }).receive().Data
 end
 
@@ -115,12 +125,12 @@ global function getPrompt(userQuery: string, additionalContext: string, previous
     return string.format(LlmBasePrompt, additionalContext, previousInteractions, userQuery)
 end
 
-global function getResponse(prompt: string): string
+global function getResponse(prompt: string, worker: string): string
     local res = ao.send({
         Action = "LLM.Inference-Sentence",
         Data = prompt,
         -- Target = ao.id,
-        Target = DIRECTORY['llm-response-1']
+        Target = worker
     }).receive().Data
 
     -- return 'Mock Response'
@@ -130,11 +140,15 @@ end
 
 global function askAgent(msg: Message)
     -- add auth check
-
-    msg.reply({
+    local worker = workers:getAvailableWorker(WorkerState)
+    if not worker then
+        msg.reply({
         Action = "Agent-Botega.Is-Busy",
-        Busy = 'true',
-    })
+            Busy = 'true',
+        })
+        return
+    end
+
 
     local userQuery = msg.Data
     local account = msg.Tags.Account
@@ -148,7 +162,7 @@ global function askAgent(msg: Message)
     print('got previous interactions')
     local prompt = getPrompt(userQuery, additionalContext, previousInteractions)
     print('got prompt')
-    local response = getResponse(prompt)
+    local response = getResponse(prompt, worker)
     print('got response', response)
 
     msg.reply({
@@ -164,6 +178,15 @@ global function askAgent(msg: Message)
         Response = response,
         Target = DIRECTORY['main-agent-db']
     })
+
+    workers:markAvailable(WorkerState, worker)
+end
+
+global function availableWorkers(msg: Message)
+    msg.reply({
+        Action = "Agent-Botega.Available-Workers",
+        Data = json.encode(WorkerState),
+    })
 end
 
 
@@ -171,4 +194,11 @@ Handlers.add(
     'Ask-Agent',
     Handlers.utils.hasMatchingTag('Action', 'Ask-Agent'),
     askAgent
+)
+
+
+Handlers.add(
+    'Available-Workers',
+    Handlers.utils.hasMatchingTag('Action', 'Available-Workers'),
+    availableWorkers
 )

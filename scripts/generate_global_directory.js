@@ -4,6 +4,7 @@ import yaml from 'js-yaml';
 const stateFiles = {
   'main': 'state.yaml',
   'llm': 'state-processes-llm.yaml',
+  'embedding': 'state-processes-embedding.yaml',
 }
 
 async function main() {

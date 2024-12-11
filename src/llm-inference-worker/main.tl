@@ -68,12 +68,12 @@ local function InferSentence(maxTokens: number): (string, string)
 end
 
 local function LlmInferenceSentence(msg: Message)
-  local maxTokens = 280
-  local maxTokensTag = msg.Tags['Max-Tokens']
-  if maxTokensTag then
-    maxTokens = tonumber(maxTokensTag)
-  end
-  local inference = InferSentence(maxTokens)
+  -- local maxTokens = 280
+  -- local maxTokensTag = msg.Tags['Max-Tokens']
+  -- if maxTokensTag then
+    -- maxTokens = tonumber(maxTokensTag)
+  -- end
+  local inference = InferSentence(280)
 
   msg.reply({
     Action = "LLM.Inference-Sentence-Success",
@@ -81,6 +81,17 @@ local function LlmInferenceSentence(msg: Message)
     Data = inference
   })
 end
+
+Handlers.add(
+  'LLM.Init',
+  Handlers.utils.hasMatchingTag("Action", "LLM.Init"),
+  function(msg: Message)
+    if not IsInitialized then
+      Init()
+      IsInitialized = true
+    end
+  end
+)
 
 Handlers.add(
   'LLM.Inference-Sentence',
@@ -113,3 +124,8 @@ Handlers.add(
     })
   end
 )
+
+ao.send({
+  Action = "LLM.Init",
+  Target = ao.id
+})

@@ -23,3 +23,15 @@
       value: Embedding-DB
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
+- name: embedding-1
+  file: build/llm-embedding.lua
+  resetModules: true
+  prerun: global-directory.lua
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: d5i1D7MmP23Lmj0OdEAo329skLsbxXSWaNFh0R8xCbE
+  tags:
+    - name: Name
+      value: agent-embedding-1
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY

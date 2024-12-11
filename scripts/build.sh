@@ -17,7 +17,7 @@ cyan build -u
 cd build-lua
 
 amalg.lua -s agent-botega/main.lua -o ../build/agent-botega.lua \
-    agent-botega.main
+    agent-botega.main agent-botega.workers
 
 
 amalg.lua -s embedding-db/main.lua -o ../build/embedding-db.lua \

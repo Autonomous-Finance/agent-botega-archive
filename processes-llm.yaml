@@ -1,24 +1,50 @@
-- name: embedding-1
-  file: build/llm-embedding.lua
-  resetModules: true
-  prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: d5i1D7MmP23Lmj0OdEAo329skLsbxXSWaNFh0R8xCbE
-  tags:
-    - name: Name
-      value: agent-embedding-1
-    - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
-
 - name: response-1
   file: build/llm-inference-worker.lua
   resetModules: false
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: oGjjGtEf6hLvPJ8zpeJJSMtELnJSbXZqCAOYp-TUfIw
+  module: t10-edKb7gmX4OQI-8dwaSMaETiF0zumbhz6UXMi6aw
   tags:
     - name: Name
       value: agent-worker-response-1
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
 
+
+- name: response-2
+  file: build/llm-inference-worker.lua
+  resetModules: false
+  prerun: global-directory.lua
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: t10-edKb7gmX4OQI-8dwaSMaETiF0zumbhz6UXMi6aw
+  tags:
+    - name: Name
+      value: agent-worker-response-1
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
+
+- name: response-3
+  file: build/llm-inference-worker.lua
+  resetModules: false
+  prerun: global-directory.lua
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: t10-edKb7gmX4OQI-8dwaSMaETiF0zumbhz6UXMi6aw
+  tags:
+    - name: Name
+      value: agent-worker-response-1
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
+
+- name: response-4
+  file: build/llm-inference-worker.lua
+  resetModules: false
+  prerun: global-directory.lua
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: t10-edKb7gmX4OQI-8dwaSMaETiF0zumbhz6UXMi6aw
+  tags:
+    - name: Name
+      value: agent-worker-response-1
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
