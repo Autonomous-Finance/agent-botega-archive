@@ -11,6 +11,7 @@
     "aos:llm": "func() { aos ${1} --wallet ./.secret/wallet-llm.json ; }; func",
     "deploy:main": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet.json)\" aoform apply && npm run generate-directory",
     "deploy:llm": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet-llm.json)\" aoform apply --file processes-llm.yaml && npm run generate-directory",
+    "deploy:llm-mock": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet.json)\" aoform apply --file processes-llm-mock.yaml && npm run generate-directory",
     "deploy:embedding": "npm run build && WALLET_JSON=\"$(cat ./.secret/wallet-llm.json)\" aoform apply --file processes-embedding.yaml && npm run generate-directory",
     "apm-subscribable": "npx apm-tool download @autonomousfinance/subscribable && cp apm_modules/@autonomousfinance/subscribable/main.lua ./packages/subscribable/subscribable.lua",
     "generate-wallet:main": "mkdir -p .secret && npx -yes @permaweb/wallet > ./.secret/wallet.json",
@@ -22,10 +23,12 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "aoform": "^1.0.5",
+    "aoform": "^1.0.7",
     "rimraf": "^6.0.1"
   },
   "dependencies": {
-    "js-yaml": "^4.1.0"
+    "js-yaml": "^4.1.0",
+    "node-fetch": "^3.3.2",
+    "node-llama-cpp": "^3.3.1"
   }
 }

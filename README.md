@@ -1,3 +1,8 @@
+./server -m ~/Downloads/models/MN-12B-Starcannon-v2.Q4_K_M.gguf \
+    --ctx-size 8192 \
+    --n-gpu-layers 35 \
+    --port 8080
+
 # Petition V2
 
 ## Deployment

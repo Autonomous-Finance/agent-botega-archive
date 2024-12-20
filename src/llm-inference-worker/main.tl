@@ -16,10 +16,12 @@ PROCESS_WHITELIST = {
 local type LlamaType2 = record 
   load: function(path: string): boolean
   embed: function(text: string): string
-  set_prompt: function(prompt: string): boolean
+  setPrompt: function(prompt: string): boolean
+  setSamplingParams: function(temp: number, top_p: number, top_k: number, top_a: number, repeat_penalty: number, repeat_penalty_range: number): boolean
   add: function(name: string): boolean
   run: function(tokens: number): string
   next: function(): string
+  postProcess: function(text: string): string
 end
 global Llama: LlamaType2
 global Owner: string
@@ -33,7 +35,7 @@ IsInitialized = IsInitialized or false
 
 global function Init()
   print("Initializing LLM Inference Worker")
-  Llama = require("llama")
+  Llama = require(".Llama")
   Llama.load("/data/" .. ModelTxId)
 end
 
@@ -42,39 +44,14 @@ end
 --   IsInitialized = true
 -- end
 
-
-local function InferSentence(maxTokens: number): (string, string)
-  print("InferSentence: maxTokens=" .. maxTokens)
-
-  local stringBuild = ""
-  for i = 1, maxTokens do
-    local token = Llama.next()
-    if token == nil then
-      print("Token " .. i ..  " is <nil>")
-      break
-    end
-    stringBuild = stringBuild .. token
-  end
-
-  print("InferSentence: stringBuild=" .. stringBuild)
-  -- remove surrounding whitespace and newlines
-  stringBuild = stringBuild:gsub("^%s*", ""):gsub("%s*$", "")
-  -- remove trailing punctuation
-  stringBuild = stringBuild:gsub("[%.!%?%s]*$", "")
-
-  print("InferSentence result: " .. stringBuild)
-
-  return stringBuild
-end
-
 local function LlmInferenceSentence(msg: Message)
   -- local maxTokens = 280
   -- local maxTokensTag = msg.Tags['Max-Tokens']
   -- if maxTokensTag then
     -- maxTokens = tonumber(maxTokensTag)
   -- end
-  local inference = InferSentence(280)
-
+  local inference = Llama.run(280)
+  inference = Llama.postProcess(inference)
   msg.reply({
     Action = "LLM.Inference-Sentence-Success",
     Status = "Success",
@@ -89,7 +66,24 @@ Handlers.add(
     if not IsInitialized then
       Init()
       IsInitialized = true
+      ao.send({
+        Target = ao.id,
+        Action = "LLM.Prewarm",
+      })
     end
+  end
+)
+
+Handlers.add(
+  'LLM.Prewarm',
+  Handlers.utils.hasMatchingTag("Action", "LLM.Prewarm"),
+  function(msg: Message)
+    Llama.setPrompt("You are a helpful assistant.")
+    Llama.run(10)
+    ao.send({
+      Target = WORK_MASTER_PROCESS,
+      Action = "Worker-Pool.Ready",
+    })
   end
 )
 
@@ -107,7 +101,7 @@ Handlers.add(
     
     print("Resetting LLM prompt")
     print("LlmPrompt: " .. msg.Data)
-    Llama.set_prompt(msg.Data)
+    Llama.setPrompt(msg.Data)
 
     local success: boolean
     success = pcall(LlmInferenceSentence, msg)

@@ -14,12 +14,15 @@ global record ao
   assign: function(AssignArgs)
 end
 
+global type MessagePattern = string | table | function
+global Receive: function(pattern: MessagePattern): Message
+
 global type MatchedHandler = function(msg: Message): boolean
 
 global record Handlers
   add: function
   prepend: function
-  receive: function(x: Message | MatchedHandler): Message
+  receive: function(x: Message | MatchedHandler | any): Message
   record utils
     hasMatchingTag: function(tag: string, value: string): MatchedHandler
     hasMatchingTagOf: function(tag: string, values: {string}): MatchedHandler
