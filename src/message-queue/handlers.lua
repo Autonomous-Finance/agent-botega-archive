@@ -48,9 +48,9 @@ function M.insertTweet(msg)
     msg.reply({ Status = "Success", Action = "Insert-Tweet" })
 end
 
-function M.updateTweetSubmitted(msg)
-    local data = json.decode(msg.Data)
-    assert(data.id, "Tweet ID is required in Data")
+function M._updateTweetSubmitted(tweetId, success)
+    assert(tweetId, "Tweet ID is required in Data")
+    success = success or true
 
     local stmt = DB:prepare([[
         UPDATE tweets
@@ -59,18 +59,14 @@ function M.updateTweetSubmitted(msg)
     ]])
 
     stmt:bind_names({
-        id = data.id,
-        submitted_at_ts = os.time()
+        id = tweetId,
+        submitted_at_ts = success and os.time() or nil
     })
 
-    dbUtils.execute(stmt)
-    msg.reply({ Status = "Success", Action = "Update-Tweet-Submitted" })
+    return dbUtils.execute(stmt)
 end
 
-function M.updateTweetCompleted(msg)
-    local data = json.decode(msg.Data)
-    assert(data.id, "Tweet ID is required in Data")
-
+function M._updateTweetCompleted(tweetId)
     local stmt = DB:prepare([[
         UPDATE tweets
         SET completed_at_ts = :completed_at_ts
@@ -78,12 +74,11 @@ function M.updateTweetCompleted(msg)
     ]])
 
     stmt:bind_names({
-        id = data.id,
+        id = tweetId,
         completed_at_ts = os.time()
     })
 
-    dbUtils.execute(stmt)
-    msg.reply({ Status = "Success", Action = "Update-Tweet-Completed" })
+    return dbUtils.execute(stmt)
 end
 
 -- Summary Operations
@@ -132,9 +127,8 @@ function M.updateSummarySubmitted(msg)
     msg.reply({ Status = "Success", Action = "Update-Summary-Submitted" })
 end
 
-function M.updateSummaryCompleted(msg)
-    local data = json.decode(msg.Data)
-    assert(data.id, "Summary ID is required in Data")
+function M._updateSummaryCompleted(summaryId)
+    assert(summaryId, "Summary ID is required in Data")
 
     local stmt = DB:prepare([[
         UPDATE summaries
@@ -143,12 +137,11 @@ function M.updateSummaryCompleted(msg)
     ]])
 
     stmt:bind_names({
-        id = data.id,
+        id = summaryId,
         completed_at_ts = os.time()
     })
 
-    dbUtils.execute(stmt)
-    msg.reply({ Status = "Success", Action = "Update-Summary-Completed" })
+    return dbUtils.execute(stmt)
 end
 
 -- Response Operations
@@ -241,6 +234,9 @@ function M.insertStatement(msg)
 
     local result = dbUtils.queryOne(stmt)
     msg.reply({ Status = "Success", Action = "Insert-Statement", Data = json.encode(result) })
+
+    -- Trigger getNextTweet after successful insertion
+    M.getNextTweet(msg)
 end
 
 function M.updateStatementSubmitted(msg)
@@ -279,6 +275,256 @@ function M.updateStatementCompleted(msg)
 
     dbUtils.execute(stmt)
     msg.reply({ Status = "Success", Action = "Update-Statement-Completed" })
+end
+
+-- Get Best Tweet to Reply
+function M._getBestTweetToReply()
+    local stmt = DB:prepare([[
+        SELECT id, timestamp, user_id, username, text,
+               likes, bookmark_count, replies, retweets, views, mentions,
+               (likes * 2 + bookmark_count * 3 + replies * 4 + views * 0.01 +
+                CASE
+                    WHEN mentions != '[]' THEN json_array_length(mentions) * 2
+                    ELSE 0
+                END) as engagement_score
+        FROM tweets
+        WHERE submitted_at_ts IS NULL
+        AND completed_at_ts IS NULL
+        AND timestamp >= :min_timestamp
+        ORDER BY engagement_score DESC
+        LIMIT 1
+    ]])
+
+    local min_timestamp = os.time() - (24 * 60 * 60 * 1000)
+
+    stmt:bind_names({
+        min_timestamp = min_timestamp
+    })
+
+    local result = dbUtils.queryOne(stmt)
+    if result then
+        return result
+    else
+        return nil
+    end
+end
+
+-- Get Most Recent Summary
+function M._getMostRecentSummary()
+    local stmt = DB:prepare([[
+        SELECT id, timestamp, summary, tweet_metadata
+        FROM summaries
+        WHERE submitted_at_ts IS NULL
+        AND completed_at_ts IS NULL
+        ORDER BY timestamp DESC
+        LIMIT 1
+    ]])
+
+    return dbUtils.queryOne(stmt)
+end
+
+-- Chain Tweet Processing
+function M.getNextTweet(msg)
+    local completedTweetId = msg.Tags['Completed-Tweet-Id']
+
+    -- If a completed tweet ID is provided, mark it as completed
+    if completedTweetId then
+        M._updateTweetCompleted(completedTweetId)
+    end
+
+    -- Get the best tweet to reply to next
+    local nextTweet = M._getBestTweetToReply()
+
+    if nextTweet and nextTweet.id then
+        -- Mark the next tweet as submitted
+        M._updateTweetSubmitted(nextTweet.id)
+
+        local agentResponse = ao.send({
+            Target = directory['main-agent'],
+            Action = "Ask-Agent",
+            ['Tweet-Id'] = nextTweet.id,
+            Account = nextTweet.username,
+            Data = nextTweet.text
+        }).receive()
+
+        print('agentResponse', json.encode(agentResponse))
+
+        if agentResponse.Tags['Agent-Botega.Is-Busy'] then
+            M._updateTweetSubmitted(nextTweet.id, false)
+
+            msg.reply({
+                Status = "Fail",
+                Action = "Chain-Tweet-Processing",
+                Data = json.encode({
+                    completed_tweet_id = completedTweetId,
+                    next_tweet = nil,
+                    message = "Agent is busy"
+                })
+            })
+        end
+    else
+        -- If no tweets to process, try to get the most recent summary
+        local recentSummary = M._getMostRecentSummary()
+
+        if recentSummary then
+            local agentResponse = ao.send({
+                Target = directory['main-agent'],
+                Action = "Process-Summary",
+                ['Summary-Id'] = recentSummary.id,
+                Data = json.encode(recentSummary)
+            }).receive()
+
+            msg.reply({
+                Status = "Success",
+                Action = "Chain-Tweet-Processing",
+                Data = json.encode({
+                    completed_tweet_id = completedTweetId,
+                    next_tweet = nil,
+                    summary = recentSummary,
+                    message = "Processing most recent summary"
+                })
+            })
+        else
+            msg.reply({
+                Status = "Fail",
+                Action = "Chain-Tweet-Processing",
+                Data = json.encode({
+                    completed_tweet_id = completedTweetId,
+                    next_tweet = nil,
+                    message = "No unprocessed tweets or summaries found"
+                })
+            })
+        end
+    end
+end
+
+-- Insert Mock Tweet for Testing
+function M._insertMockTweet(msg)
+    local data = json.decode(msg.Data or '{}')
+    local mockTweet = {
+        id = data.id or tostring(os.time()) .. "_mock",
+        timestamp = os.time(),
+        user_id = data.user_id or "mock_user_" .. os.time(),
+        username = data.username or "mock_user",
+        text = data.text or "This is a mock tweet for testing purposes #test",
+        likes = data.likes or math.random(0, 100),
+        bookmark_count = data.bookmark_count or math.random(0, 50),
+        replies = data.replies or math.random(0, 30),
+        retweets = data.retweets or math.random(0, 40),
+        views = data.views or math.random(100, 1000),
+        is_quoted = data.is_quoted or false,
+        is_reply = data.is_reply or false,
+        is_retweet = data.is_retweet or false,
+        mentions = data.mentions or {},
+        created_at_ts = os.time()
+    }
+
+    local stmt = DB:prepare([[
+        INSERT INTO tweets (
+            id, timestamp, user_id, username, text,
+            likes, bookmark_count, replies, retweets,
+            is_quoted, is_reply, is_retweet, views,
+            mentions, created_at_ts
+        ) VALUES (
+            :id, :timestamp, :user_id, :username, :text,
+            :likes, :bookmark_count, :replies, :retweets,
+            :is_quoted, :is_reply, :is_retweet, :views,
+            :mentions, :created_at_ts
+        )
+        RETURNING id
+    ]])
+
+    stmt:bind_names({
+        id = mockTweet.id,
+        timestamp = mockTweet.timestamp,
+        user_id = mockTweet.user_id,
+        username = mockTweet.username,
+        text = mockTweet.text,
+        likes = mockTweet.likes,
+        bookmark_count = mockTweet.bookmark_count,
+        replies = mockTweet.replies,
+        retweets = mockTweet.retweets,
+        is_quoted = mockTweet.is_quoted,
+        is_reply = mockTweet.is_reply,
+        is_retweet = mockTweet.is_retweet,
+        views = mockTweet.views,
+        mentions = json.encode(mockTweet.mentions),
+        created_at_ts = mockTweet.created_at_ts
+    })
+
+    local result = dbUtils.queryOne(stmt)
+
+    -- Trigger getNextTweet after successful insertion
+    M.getNextTweet(msg)
+
+    return result
+end
+
+-- Get Queue Length
+function M.getQueueLength(msg)
+    local tweetStmt = DB:prepare([[
+        SELECT COUNT(*) as count
+        FROM tweets
+        WHERE submitted_at_ts IS NULL
+        AND completed_at_ts IS NULL
+        AND timestamp >= :min_timestamp
+    ]])
+
+    -- Calculate timestamp for 24 hours ago (24 * 60 * 60 * 1000 milliseconds)
+    local min_timestamp = os.time() - (24 * 60 * 60 * 1000)
+    tweetStmt:bind_names({ min_timestamp = min_timestamp })
+    local tweetResult = dbUtils.queryOne(tweetStmt)
+    local tweetCount = tweetResult and tweetResult.count or 0
+
+    local summaryStmt = DB:prepare([[
+        SELECT COUNT(*) as count
+        FROM summaries
+        WHERE submitted_at_ts IS NULL
+        AND completed_at_ts IS NULL
+    ]])
+    local summaryResult = dbUtils.queryOne(summaryStmt)
+    local summaryCount = summaryResult and summaryResult.count or 0
+
+    local responseData = {
+        pending_tweets = tonumber(tweetCount),
+        pending_summaries = tonumber(summaryCount),
+        total_pending = tonumber(tweetCount) + tonumber(summaryCount)
+    }
+    print('responseData:' .. json.encode(responseData))
+
+    msg.reply({
+        Action = "Get-Queue-Length-Response",
+        Data = json.encode(responseData)
+    })
+end
+
+-- Reset stale submitted tweets
+function M.resetStaleSubmittedTweets()
+    local stmt = DB:prepare([[
+        UPDATE tweets
+        SET submitted_at_ts = NULL
+        WHERE submitted_at_ts IS NOT NULL
+        AND completed_at_ts IS NULL
+        AND submitted_at_ts < :stale_threshold
+        RETURNING id
+    ]])
+
+    local stale_threshold = os.time() - (6 * 60 * 60 * 1000)
+    stmt:bind_names({ stale_threshold = stale_threshold })
+
+    local result = dbUtils.queryAll(stmt)
+    local reset_ids = {}
+    for _, row in ipairs(result) do
+        table.insert(reset_ids, row.id)
+    end
+end
+
+function M.markCompleted(msg)
+    local tweetId = msg.Tags['Tweet-Id']
+    local summaryId = msg.Tags['Summary-Id']
+    M._updateTweetCompleted(tweetId)
+    M._updateSummaryCompleted(summaryId)
+    M.resetStaleSubmittedTweets()
 end
 
 return M

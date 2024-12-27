@@ -1,6 +1,6 @@
 local sqlite3 = require('lsqlite3')
 local sqlschema = require('message-queue.db.sqlschema')
-local handlers = require('message-queue.process')
+local handlers = require('message-queue.handlers')
 
 -- Initialize database
 if DB == nil then
@@ -82,4 +82,22 @@ Handlers.add(
     'Update-Statement-Completed',
     Handlers.utils.hasMatchingTag("Action", "Update-Statement-Completed"),
     handlers.updateStatementCompleted
+)
+
+Handlers.add(
+    'Get-Next-Tweet',
+    Handlers.utils.hasMatchingTag("Action", "Get-Next-Tweet"),
+    handlers.getNextTweet
+)
+
+Handlers.add(
+    'Get-Queue-Length',
+    Handlers.utils.hasMatchingTag("Action", "Get-Queue-Length"),
+    handlers.getQueueLength
+)
+
+Handlers.add(
+    'Mark-Completed',
+    Handlers.utils.hasMatchingTag("Action", "Mark-Completed"),
+    handlers.markCompleted
 )

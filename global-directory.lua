@@ -10,5 +10,7 @@ package.preload["aoform.directory"] = function()
     ['main-agent'] = '6Besqd4rL8amVvElrlUnHmbNEelf1g9nufP2QMWHR8A',
     ['main-agent-db'] = 'z1OQO9NTRRqTVLtHfyyTcSXoyWhg34Rc8rN_cYFVYvc',
     ['main-embedding-1'] = 'n4ZjB97IhLOka8JtBkxpa-284mOdU4v7cGL2q3vklM0',
+    ['main-message-queue'] = 'BZeTliyEk3F2z-9zP7bmW3EKOqdNFCzqCkxVtDxdOqE',
+    ['main-summarize-watchlist'] = 'LwNiVMr1xAxK610dSZxuZko6CdqewGjH9AGl_VK_dOI',
   }
 end

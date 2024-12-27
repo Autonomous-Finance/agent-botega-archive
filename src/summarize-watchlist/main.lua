@@ -1,4 +1,4 @@
-local handlers = require('summarize-watchlist.process')
+local handlers = require('summarize-watchlist.handlers')
 
 -- Initialize operator
 Operator = Operator or "yqRGaljOLb2IvKkYVa87Wdcc8m_4w6FI58Gej05gorA"

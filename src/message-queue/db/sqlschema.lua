@@ -1,5 +1,4 @@
-local dbutils = require("embedding-db.db.utils")
-
+local dbutils = require("message-queue.db.utils")
 local sqlschema = {}
 
 -- ==================== TABLES & VIES ==================== --

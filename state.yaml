@@ -1,9 +1,15 @@
 agent:
   processId: 6Besqd4rL8amVvElrlUnHmbNEelf1g9nufP2QMWHR8A
-  hash: 26ad6ce2aee396ef92190d28f34b9b7382862c47c2848e9a7ed3eac1459bd6d4
+  hash: b1b291998ad1736d090bfe85f0b99ab3232d535f8282e6c2a934a0352779bb97
 agent-db:
   processId: z1OQO9NTRRqTVLtHfyyTcSXoyWhg34Rc8rN_cYFVYvc
-  hash: 2cc21678dc5a73aef8e976a3851ce48fbfcb03cac375601e4de01e6d911ffc26
+  hash: 89f30de5d1fcfd504d8c37e05feb45bcb4340af8b26a47bdf6e555703bfe1991
 embedding-1:
   processId: n4ZjB97IhLOka8JtBkxpa-284mOdU4v7cGL2q3vklM0
-  hash: 0287560da0b77e2d13f55bd6eb46e17c56988e82f7f9c98cad363f1e3b4aa4ca
+  hash: c16135a2eff6717b529b669c9462f524a64fa1c9bda21745677a98eea9fa6059
+message-queue:
+  processId: BZeTliyEk3F2z-9zP7bmW3EKOqdNFCzqCkxVtDxdOqE
+  hash: 48855f886674d44eed06257799368d561c8a27bf82cdaffd951306038a12a92f
+summarize-watchlist:
+  processId: LwNiVMr1xAxK610dSZxuZko6CdqewGjH9AGl_VK_dOI
+  hash: 2d1380a9f69f7482b291016db0d1d5943b5a32e60405598c382baec382858e6a

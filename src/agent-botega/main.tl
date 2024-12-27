@@ -144,6 +144,11 @@ end
 
 global function askAgent(msg: Message)
     -- add auth check
+
+
+    assert(msg.Tags['Tweet-Id'], 'Tweet-Id is required')
+    assert(msg.Tags.Account, 'Account is required')
+
     local worker = workers:getAvailableWorker(WorkerState)
     if not worker then
         msg.reply({
@@ -152,6 +157,12 @@ global function askAgent(msg: Message)
         })
         return
     end
+
+    local isSummary = false
+    if not msg.Tags['Tweet-Id'] or not msg.Tags.Account then
+        isSummary = true
+    end
+
 
 
     local userQuery = msg.Data
@@ -162,8 +173,11 @@ global function askAgent(msg: Message)
     print('got embedding')
     local additionalContext = getAdditionalContext(embedding)
     print('got additional context')
-    local previousInteractions = getPreviousInteractions(msg.Tags.Account)
-    print('got previous interactions')
+    local previousInteractions = ''
+    if not isSummary then
+        previousInteractions = getPreviousInteractions(msg.Tags.Account)
+        print('got previous interactions')
+    end
     local prompt = getPrompt(userQuery, additionalContext, previousInteractions)
     print('got prompt')
     local response = getResponse(prompt, worker)
@@ -176,13 +190,22 @@ global function askAgent(msg: Message)
         Account = account,
     })
 
+    if not isSummary then
+        ao.send({
+            Action = "Insert-Interaction",
+            Text = userQuery,
+            Account = account,
+            ['Tweet-Id'] = id,
+            Response = response,
+            Target = DIRECTORY['main-agent-db']
+        })
+    end
+
     ao.send({
-        Action = "Insert-Interaction",
-        Text = userQuery,
-        Account = account,
+        Action = "Mark-Completed",
         ['Tweet-Id'] = id,
-        Response = response,
-        Target = DIRECTORY['main-agent-db']
+        Target = DIRECTORY['main-message-queue'],
+        ['Summary-Id'] = msg.Tags['Summary-Id']
     })
 
     -- workers:markAvailable(WorkerState, worker)
@@ -207,6 +230,19 @@ Handlers.add(
     Handlers.utils.hasMatchingTag('Action', 'Worker-Pool.Ready'),
     function(msg: Message)
         workers:markAvailable(WorkerState, msg.From)
+
+        for _ = 1, workers:getAvailableWorkersCount(WorkerState) do
+            ao.send({
+                Action = "Get-Next-Tweet",
+                Target = DIRECTORY['main-message-queue']
+            })
+        end
+
+        ao.send({
+            Target = ao.id,
+            Action = "Current-Workers",
+            Data = json.encode(WorkerState),
+        })
     end
 )
 

@@ -35,3 +35,28 @@
       value: agent-embedding-1
     - name: Authority
       value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
+- name: message-queue
+  file: build/message-queue.lua
+  resetModules: true
+  prerun: global-directory.lua
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: GuzQrkf50rBUqz3uUgjOIFOL1XmW9nSNysTBC-wyiWM
+  tags:
+    - name: Name
+      value: Message-Queue
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+
+
+- name: summarize-watchlist
+  file: build/summarize-watchlist.lua
+  resetModules: true
+  prerun: global-directory.lua
+  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  module: yCHiMaF2IujRQRd94SeZo8BkSaqFRSvZv0E-VPaX_e8
+  tags:
+    - name: Name
+      value: Summarize-Watchlist
+    - name: Authority
+      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
