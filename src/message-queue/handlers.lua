@@ -46,6 +46,10 @@ function M.insertTweet(msg)
 
     dbUtils.execute(stmt)
     msg.reply({ Status = "Success", Action = "Insert-Tweet" })
+    ao.send({
+        Target = ao.id,
+        Action = "Get-Next-Tweet",
+    })
 end
 
 function M._updateTweetSubmitted(tweetId, success)
@@ -106,6 +110,10 @@ function M.insertSummary(msg)
 
     local result = dbUtils.queryOne(stmt)
     msg.reply({ Status = "Success", Action = "Insert-Summary", Data = json.encode(result) })
+    ao.send({
+        Target = ao.id,
+        Action = "Get-Next-Tweet",
+    })
 end
 
 function M.updateSummarySubmitted(msg)
@@ -139,6 +147,24 @@ function M._updateSummaryCompleted(summaryId)
     stmt:bind_names({
         id = summaryId,
         completed_at_ts = os.time()
+    })
+
+    return dbUtils.execute(stmt)
+end
+
+function M._updateSummarySubmitted(summaryId, success)
+    assert(summaryId, "Summary ID is required in Data")
+    success = success or true
+
+    local stmt = DB:prepare([[
+        UPDATE summaries
+        SET submitted_at_ts = :submitted_at_ts
+        WHERE id = :id
+    ]])
+
+    stmt:bind_names({
+        id = summaryId,
+        submitted_at_ts = success and os.time() or nil
     })
 
     return dbUtils.execute(stmt)
@@ -234,9 +260,6 @@ function M.insertStatement(msg)
 
     local result = dbUtils.queryOne(stmt)
     msg.reply({ Status = "Success", Action = "Insert-Statement", Data = json.encode(result) })
-
-    -- Trigger getNextTweet after successful insertion
-    M.getNextTweet(msg)
 end
 
 function M.updateStatementSubmitted(msg)
@@ -369,21 +392,24 @@ function M.getNextTweet(msg)
         if recentSummary then
             local agentResponse = ao.send({
                 Target = directory['main-agent'],
-                Action = "Process-Summary",
-                ['Summary-Id'] = recentSummary.id,
-                Data = json.encode(recentSummary)
+                Action = "Ask-Agent",
+                ['Summary-Id'] = tostring(recentSummary.id),
+                Data = recentSummary.summary
             }).receive()
 
-            msg.reply({
-                Status = "Success",
-                Action = "Chain-Tweet-Processing",
-                Data = json.encode({
-                    completed_tweet_id = completedTweetId,
-                    next_tweet = nil,
-                    summary = recentSummary,
-                    message = "Processing most recent summary"
+            if agentResponse.Tags['Agent-Botega.Is-Busy'] then
+                M._updateSummarySubmitted(recentSummary.id, false)
+
+                msg.reply({
+                    Status = "Fail",
+                    Action = "Chain-Tweet-Processing",
+                    Data = json.encode({
+                        completed_tweet_id = completedTweetId,
+                        next_tweet = nil,
+                        message = "Agent is busy"
+                    })
                 })
-            })
+            end
         else
             msg.reply({
                 Status = "Fail",
@@ -512,7 +538,7 @@ function M.resetStaleSubmittedTweets()
     local stale_threshold = os.time() - (6 * 60 * 60 * 1000)
     stmt:bind_names({ stale_threshold = stale_threshold })
 
-    local result = dbUtils.queryAll(stmt)
+    local result = dbUtils.queryMany(stmt)
     local reset_ids = {}
     for _, row in ipairs(result) do
         table.insert(reset_ids, row.id)

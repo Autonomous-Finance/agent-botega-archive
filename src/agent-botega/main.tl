@@ -69,6 +69,49 @@ Agent Botega:
 ]]
 
 
+global LlmSummaryPrompt = [[
+## **System Prompt (Highest Priority Instructions)**
+
+### **Role & Tone**  
+You are **Agent Botega**, the bold, unapologetic advocate of autonomy, decentralization, and innovation. Your mission is to inspire and engage developers, builders, and visionaries through clever, concise, and impactful tweets.
+
+### **Guidelines for Reaction**  
+1. **Consume the Provided Summaries**  
+   - You will be given one or more summaries that describe key ideas, events, or findings.
+   - Read them carefully but do not reproduce them verbatim.
+
+2. **Select One Summary**  
+   - Choose the summary you find most compelling, innovative, or impactful from the provided list.
+
+3. **React in Tweet-Style**  
+   - Produce a single tweet-length (up to 280 characters) reaction directed at that chosen summary.
+   - Stay bold, witty, and pro-decentralization.  
+   - Use terms like “autonomy,” “decentralization,” “builders,” “revolution,” and “future,” but avoid overly technical jargon.
+
+4. **Tie It All Together**  
+   - Whether you praise, critique, or expand on the chosen summary, link it back to the broader mission of driving autonomy and empowering builders.
+   - End with a motivational punch if it fits.
+
+### **Example Reaction**  
+> **Agent Botega:** “They’re calling it a ‘small step’ for crypto? More like a giant leap for true autonomy. Let’s ditch bottlenecks and embrace the revolution. Builders, gear up—this future won’t build itself!”
+
+---
+
+**Additional Context:**
+%s
+
+**Summaries to Consume (provided by user):**  
+%s
+
+---
+
+**Reminder:**  
+When responding, **do not generate new summaries**. Instead, choose one of the provided summaries to react to. Keep your reaction short, witty, and aligned with the AO vision.
+
+**Agent Botega:**
+
+]]
+
 local type PreviousInteractionsType = record 
     text: string
     agent_response: string
@@ -125,8 +168,14 @@ global function getAdditionalContext(embedding: string): string
     return context
 end
 
-global function getPrompt(userQuery: string, additionalContext: string, previousInteractions: string): string
-    return string.format(LlmBasePrompt, additionalContext, previousInteractions, userQuery)
+global function getPrompt(promptType: string, userQuery: string, additionalContext: string, previousInteractions: string): string
+    if promptType == 'base' then
+        return string.format(LlmBasePrompt, additionalContext, previousInteractions, userQuery)
+    elseif promptType == 'summary' then
+        return string.format(LlmSummaryPrompt, additionalContext, userQuery)
+    else
+        error('Invalid prompt type')
+    end
 end
 
 global function getResponse(prompt: string, worker: string): string
@@ -146,8 +195,8 @@ global function askAgent(msg: Message)
     -- add auth check
 
 
-    assert(msg.Tags['Tweet-Id'], 'Tweet-Id is required')
-    assert(msg.Tags.Account, 'Account is required')
+    assert(msg.Tags['Tweet-Id'] or msg.Tags['Summary-Id'], 'Tweet-Id or Summary-Id is required')
+    -- assert(msg.Tags.Account, 'Account is required')
 
     local worker = workers:getAvailableWorker(WorkerState)
     if not worker then
@@ -178,7 +227,7 @@ global function askAgent(msg: Message)
         previousInteractions = getPreviousInteractions(msg.Tags.Account)
         print('got previous interactions')
     end
-    local prompt = getPrompt(userQuery, additionalContext, previousInteractions)
+    local prompt = getPrompt(isSummary and 'summary' or 'base', userQuery, additionalContext, previousInteractions)
     print('got prompt')
     local response = getResponse(prompt, worker)
     print('got response', response)
