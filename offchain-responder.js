@@ -22,13 +22,14 @@ async function initializeLlama() {
     seed: 67
   });
   const context = await model.createContext();
+  const session = new LlamaChatSession({
+    contextSequence: context.getSequence(),
+    maxTokens: 280
+  });
   return {
     model,
     context,
-    session: new LlamaChatSession({
-      contextSequence: context.getSequence(),
-      maxTokens: 280
-    })
+    session
   };
 }
 
@@ -119,19 +120,8 @@ function getInferenceRequests(edges, lastXRef) {
 }
 
 async function getLlamaResponse(llamaState, prompt) {
-  let context = null;
-  let session = null;
-
   try {
-    // Create fresh context for each response
-    context = await llamaState.model.createContext();
-
-    session = new LlamaChatSession({
-      contextSequence: context.getSequence(),
-      maxTokens: 280
-    });
-
-    const response = await session.prompt(prompt);
+    const response = await llamaState.session.prompt(prompt);
 
     // Check for empty or whitespace-only response
     if (!response || response.trim().length === 0) {
@@ -141,22 +131,24 @@ async function getLlamaResponse(llamaState, prompt) {
     return response;
   } catch (error) {
     console.error('Error getting LLaMA response:', error);
-    return `Error: ${error.message}`;
-  } finally {
-    // Clean up in finally block to ensure it always happens
-    if (session) {
-      try {
-        await session.free();
-      } catch (cleanupError) {
-        console.error('Error cleaning up session:', cleanupError);
+
+    // If we get an error, try to recreate the context and session
+    try {
+      llamaState.context = await llamaState.model.createContext();
+      llamaState.session = new LlamaChatSession({
+        contextSequence: llamaState.context.getSequence(),
+        maxTokens: 280
+      });
+
+      // Try one more time with the fresh context
+      const response = await llamaState.session.prompt(prompt);
+      if (!response || response.trim().length === 0) {
+        throw new Error('Empty response from LLaMA');
       }
-    }
-    if (context) {
-      try {
-        await context.free();
-      } catch (cleanupError) {
-        console.error('Error cleaning up context:', cleanupError);
-      }
+      return response;
+    } catch (retryError) {
+      console.error('Error on retry:', retryError);
+      return `Error: ${retryError.message}`;
     }
   }
 }
@@ -164,7 +156,7 @@ async function getLlamaResponse(llamaState, prompt) {
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function getAllResults(processId, lastCursor = undefined) {
-  const batchSize = 25;
+  const batchSize = 50;
   let allEdges = [];
   let hasMore = true;
   let currentCursor = lastCursor;
