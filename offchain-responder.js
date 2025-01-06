@@ -4,12 +4,17 @@ import { getLlama, LlamaChatSession } from "node-llama-cpp";
 import fetch from 'node-fetch';
 import yaml from 'js-yaml';
 
-const wallet = JSON.parse(readFileSync("/Users/sexy/.aos.json").toString());
+if (!process.env.WALLET_PATH || !process.env.MODEL_PATH) {
+  console.error('Error: WALLET_PATH and MODEL_PATH environment variables must be set');
+  process.exit(1);
+}
+
+const wallet = JSON.parse(readFileSync(process.env.WALLET_PATH).toString());
 const config = yaml.load(readFileSync("state-processes-llm-mock.yaml", 'utf8'));
 const PROCESS_ID = config['response-mock-1'].processId;
 
 async function initializeLlama() {
-  const modelPath = '/Users/sexy/Downloads/models/MN-12B-Starcannon-v2.Q4_K_M.gguf';
+  const modelPath = process.env.MODEL_PATH;
   const llama = await getLlama();
   const model = await llama.loadModel({
     modelPath,
@@ -17,10 +22,14 @@ async function initializeLlama() {
     seed: 67
   });
   const context = await model.createContext();
-  return new LlamaChatSession({
-    contextSequence: context.getSequence(),
-    maxTokens: 280
-  });
+  return {
+    model,
+    context,
+    session: new LlamaChatSession({
+      contextSequence: context.getSequence(),
+      maxTokens: 280
+    })
+  };
 }
 
 async function getLatestXReference() {
@@ -109,9 +118,13 @@ function getInferenceRequests(edges, lastXRef) {
     });
 }
 
-async function getLlamaResponse(session, prompt) {
+async function getLlamaResponse(llamaState, prompt) {
   try {
-    const response = await session.prompt(prompt);
+    const newSession = new LlamaChatSession({
+      contextSequence: llamaState.context.getSequence(),
+      maxTokens: 280
+    });
+    const response = await newSession.prompt(prompt);
     return response;
   } catch (error) {
     console.error('Error getting LLaMA response:', error);
@@ -160,7 +173,7 @@ async function getAllResults(processId, lastCursor = undefined) {
 }
 
 async function main() {
-  const session = await initializeLlama();
+  let llamaState = await initializeLlama();
   let lastXRef = await getLatestXReference();
   let lastCursor = undefined;
   console.log('Starting from X-Reference:', lastXRef);
@@ -182,7 +195,7 @@ async function main() {
             continue;
           }
 
-          const llamaResponse = await getLlamaResponse(session, request.data);
+          const llamaResponse = await getLlamaResponse(llamaState, request.data);
 
           const msg = await message({
             process: PROCESS_ID,
