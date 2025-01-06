@@ -127,6 +127,10 @@ async function getLlamaResponse(llamaState, prompt) {
     const response = await newSession.prompt(prompt);
     return response;
   } catch (error) {
+    if (error.message.includes('No sequences left')) {
+      console.log('Reinitializing LLaMA state due to sequence exhaustion...');
+      return null;
+    }
     console.error('Error getting LLaMA response:', error);
     return `Error: ${error.message}`;
   }
@@ -195,7 +199,13 @@ async function main() {
             continue;
           }
 
-          const llamaResponse = await getLlamaResponse(llamaState, request.data);
+          let llamaResponse = await getLlamaResponse(llamaState, request.data);
+
+          // If we got a null response, reinitialize LLaMA and try again
+          if (llamaResponse === null) {
+            llamaState = await initializeLlama();
+            llamaResponse = await getLlamaResponse(llamaState, request.data);
+          }
 
           const msg = await message({
             process: PROCESS_ID,
