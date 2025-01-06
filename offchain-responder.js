@@ -119,20 +119,45 @@ function getInferenceRequests(edges, lastXRef) {
 }
 
 async function getLlamaResponse(llamaState, prompt) {
+  let context = null;
+  let session = null;
+
   try {
-    const newSession = new LlamaChatSession({
-      contextSequence: llamaState.context.getSequence(),
+    // Create fresh context for each response
+    context = await llamaState.model.createContext();
+
+    session = new LlamaChatSession({
+      contextSequence: context.getSequence(),
       maxTokens: 280
     });
-    const response = await newSession.prompt(prompt);
+
+    const response = await session.prompt(prompt);
+
+    // Check for empty or whitespace-only response
+    if (!response || response.trim().length === 0) {
+      throw new Error('Empty response from LLaMA');
+    }
+
     return response;
   } catch (error) {
-    if (error.message.includes('No sequences left')) {
-      console.log('Reinitializing LLaMA state due to sequence exhaustion...');
-      return null;
-    }
     console.error('Error getting LLaMA response:', error);
     return `Error: ${error.message}`;
+  } finally {
+    // Clean up in finally block to ensure it always happens
+    if (session) {
+      try {
+        await session.free();
+      } catch (cleanupError) {
+        console.error('Error cleaning up session:', cleanupError);
+      }
+    }
+    if (context) {
+      try {
+        await context.free();
+      } catch (cleanupError) {
+        console.error('Error cleaning up context:', cleanupError);
+      }
+    }
   }
 }
 
@@ -199,12 +224,28 @@ async function main() {
             continue;
           }
 
-          let llamaResponse = await getLlamaResponse(llamaState, request.data);
+          let attempts = 0;
+          let llamaResponse;
 
-          // If we got a null response, reinitialize LLaMA and try again
-          if (llamaResponse === null) {
-            llamaState = await initializeLlama();
+          while (attempts < 3) {
             llamaResponse = await getLlamaResponse(llamaState, request.data);
+
+            // If we got a valid response, break the retry loop
+            if (llamaResponse && !llamaResponse.startsWith('Error:') && llamaResponse.trim().length > 0) {
+              break;
+            }
+
+            attempts++;
+            if (attempts < 3) {
+              console.log(`Retrying inference (attempt ${attempts + 1}/3)...`);
+              await sleep(1000); // Wait a second before retrying
+            }
+          }
+
+          // Skip this request if we couldn't get a valid response after retries
+          if (!llamaResponse || llamaResponse.startsWith('Error:') || llamaResponse.trim().length === 0) {
+            console.log('Failed to get valid response after retries, skipping request');
+            continue;
           }
 
           const msg = await message({
