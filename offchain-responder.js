@@ -83,7 +83,7 @@ function getInferenceRequests(edges, lastXRef) {
     )
   );
 
-  console.log('Found inference messages:', JSON.stringify(allInferenceMessages, null, 2));
+  console.log(`Found ${allInferenceMessages.length} inference messages`);
 
   if (!allInferenceMessages.length) {
     return [];
@@ -94,12 +94,7 @@ function getInferenceRequests(edges, lastXRef) {
       const reference = msg.Tags.find(tag => tag.name === "Reference")?.value;
       const originalId = msg.Tags.find(tag => tag.name === "Original-Id")?.value;
 
-      console.log('Processing message:', {
-        reference,
-        originalId,
-        // data: msg.Data,
-        // allTags: msg.Tags
-      });
+      console.log('Processing message reference:', reference);
 
       return {
         data: msg.Data,
@@ -109,12 +104,12 @@ function getInferenceRequests(edges, lastXRef) {
     })
     .filter(req => {
       if (!req.reference) {
-        console.log('Skipping request with no reference:', req);
+        console.log('Skipping request: missing reference');
         return false;
       }
       const reqRef = parseInt(req.reference);
       const shouldProcess = !isNaN(reqRef) && reqRef > lastXRef;
-      console.log(`Reference ${reqRef} > ${lastXRef} = ${shouldProcess}`);
+      console.log(`Processing reference ${reqRef} (last: ${lastXRef})`);
       return shouldProcess;
     });
 }
