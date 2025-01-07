@@ -97,8 +97,8 @@ function getInferenceRequests(edges, lastXRef) {
       console.log('Processing message:', {
         reference,
         originalId,
-        data: msg.Data,
-        allTags: msg.Tags
+        // data: msg.Data,
+        // allTags: msg.Tags
       });
 
       return {
