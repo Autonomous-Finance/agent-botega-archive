@@ -128,6 +128,12 @@ async function getLlamaResponse(llamaState, prompt) {
       throw new Error('Empty response from LLaMA');
     }
 
+    // Force context reset if response seems too repetitive (basic heuristic)
+    if (llamaState.lastResponse && response.trim() === llamaState.lastResponse.trim()) {
+      throw new Error('Detected potential response staleness');
+    }
+
+    llamaState.lastResponse = response;
     return response;
   } catch (error) {
     console.error('Error getting LLaMA response:', error);
@@ -139,12 +145,14 @@ async function getLlamaResponse(llamaState, prompt) {
         contextSequence: llamaState.context.getSequence(),
         maxTokens: 280
       });
+      llamaState.lastResponse = null;
 
       // Try one more time with the fresh context
       const response = await llamaState.session.prompt(prompt);
       if (!response || response.trim().length === 0) {
         throw new Error('Empty response from LLaMA');
       }
+      llamaState.lastResponse = response;
       return response;
     } catch (retryError) {
       console.error('Error on retry:', retryError);
@@ -197,10 +205,18 @@ async function main() {
   let llamaState = await initializeLlama();
   let lastXRef = await getLatestXReference();
   let lastCursor = undefined;
+  let requestCounter = 0;
   console.log('Starting from X-Reference:', lastXRef);
 
   while (true) {
     try {
+      // Reinitialize LLaMA every 1 requests to prevent response staleness
+      if (requestCounter >= 1) {
+        console.log('Reinitializing LLaMA state after 10 requests');
+        llamaState = await initializeLlama();
+        requestCounter = 0;
+      }
+
       const edges = await getAllResults(PROCESS_ID, lastCursor);
 
       if (edges && edges.length > 0) {
@@ -221,6 +237,7 @@ async function main() {
 
           while (attempts < 3) {
             llamaResponse = await getLlamaResponse(llamaState, request.data);
+            requestCounter++;
 
             // If we got a valid response, break the retry loop
             if (llamaResponse && !llamaResponse.startsWith('Error:') && llamaResponse.trim().length > 0) {
