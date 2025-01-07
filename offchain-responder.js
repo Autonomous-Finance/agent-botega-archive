@@ -13,19 +13,27 @@ const wallet = JSON.parse(readFileSync(process.env.WALLET_PATH).toString());
 const config = yaml.load(readFileSync("state-processes-llm-mock.yaml", 'utf8'));
 const PROCESS_ID = config['response-mock-1'].processId;
 
+let cleanChatHistory = null;
+
 async function initializeLlama() {
   const modelPath = process.env.MODEL_PATH;
   const llama = await getLlama();
   const model = await llama.loadModel({
     modelPath,
     contextSize: 8192,
-    seed: 67
+    seed: 67,
+    temperature: 0.7,
+    systemPrompt: ""
   });
   const context = await model.createContext();
   const session = new LlamaChatSession({
     contextSequence: context.getSequence(),
     maxTokens: 280
   });
+
+  // Store the initial clean chat history
+  cleanChatHistory = session.getChatHistory();
+
   return {
     model,
     context,
@@ -116,6 +124,11 @@ function getInferenceRequests(edges, lastXRef) {
 
 async function getLlamaResponse(llamaState, prompt) {
   try {
+    // Reset chat history to clean state before each prompt
+    if (cleanChatHistory) {
+      llamaState.session.setChatHistory(cleanChatHistory);
+    }
+
     const response = await llamaState.session.prompt(prompt);
 
     // Check for empty or whitespace-only response
@@ -135,6 +148,8 @@ async function getLlamaResponse(llamaState, prompt) {
         contextSequence: llamaState.context.getSequence(),
         maxTokens: 280
       });
+      // Store new clean chat history after recreation
+      cleanChatHistory = llamaState.session.getChatHistory();
       llamaState.lastResponse = null;
 
       // Try one more time with the fresh context
@@ -201,7 +216,7 @@ async function main() {
   while (true) {
     try {
       // Reinitialize LLaMA every 1 requests to prevent response staleness
-      if (requestCounter >= 1) {
+      if (requestCounter >= 10) {
         console.log('Reinitializing LLaMA state after 10 requests');
         llamaState = await initializeLlama();
         requestCounter = 0;
