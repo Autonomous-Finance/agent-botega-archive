@@ -128,11 +128,6 @@ async function getLlamaResponse(llamaState, prompt) {
       throw new Error('Empty response from LLaMA');
     }
 
-    // Force context reset if response seems too repetitive (basic heuristic)
-    if (llamaState.lastResponse && response.trim() === llamaState.lastResponse.trim()) {
-      throw new Error('Detected potential response staleness');
-    }
-
     llamaState.lastResponse = response;
     return response;
   } catch (error) {
