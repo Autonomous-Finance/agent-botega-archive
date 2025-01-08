@@ -44,17 +44,23 @@ Handlers.add(
     --     Error = "Unauthorized"
     --   })
     -- end
-    
+    print('1')
     ao.send({
-      Target = msg.From,
+      Target = ao.id,
       Action = "LLM.Offchain-Inference-Request",
       Data = msg.Data,
       ['Original-Id'] = msg.Id
     })
 
     local inference = Receive(function(m: Message): boolean
+      print(m.Tags)
       return m.Tags.Action == "LLM.Offchain-Inference-Response" and m.Tags['Response-For'] == msg.Id
     end)    
+    print(inference)
+    -- local inference = Receive({
+    --   Action = "LLM.Offchain-Inference-Response",
+    --   ['Response-For'] = msg.Id
+    -- })
     
     print('Inference Response: ' .. inference.Data)
     msg.reply({
