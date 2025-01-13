@@ -318,7 +318,7 @@ function M._getBestTweetToReply()
         LIMIT 1
     ]])
 
-    local min_timestamp = os.time() - (24 * 60 * 60 * 1000)
+    local min_timestamp = os.time() / 1000 - (24 * 60 * 60)
 
     stmt:bind_names({
         min_timestamp = min_timestamp

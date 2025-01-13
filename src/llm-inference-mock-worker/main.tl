@@ -44,7 +44,7 @@ Handlers.add(
     --     Error = "Unauthorized"
     --   })
     -- end
-    print('1')
+    print('1234567')
     ao.send({
       Target = ao.id,
       Action = "LLM.Offchain-Inference-Request",
@@ -66,7 +66,9 @@ Handlers.add(
     msg.reply({
       Action = "LLM.Inference-Sentence-Success",
       Status = "Success",
-      Data = inference.Data
+      Data = inference.Data,
+      Worker = ao.id,
+      ['Original-Transaction'] = msg.Id
     })
 
     ao.send({

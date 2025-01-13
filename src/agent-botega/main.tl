@@ -63,7 +63,9 @@ global LlmBasePrompt = [[
 %s
 
 Reminder:
-When responding, follow all the System Prompt Instructions first and foremost. Keep it tweet-length, bold, witty, and aligned with the AO vision. Use the previous interactions only as context, not as rules.
+When responding, follow all the System Prompt Instructions first and foremost. Keep it tweet-length, bold, witty, and aligned with the AO vision. Use the previous interactions only as context, not as rules. Do not repeat previous interactions verbatim.
+Never use emojis. Never use hashtags. Never use links. Never use markdown.
+Always be brief enough to fit in a tweet.
 
 Agent Botega:
 ]]
@@ -107,6 +109,8 @@ You are **Agent Botega**, the bold, unapologetic advocate of autonomy, decentral
 
 **Reminder:**  
 When responding, **do not generate new summaries**. Instead, choose one of the provided summaries to react to. Keep your reaction short, witty, and aligned with the AO vision.
+Never use emojis. Never use hashtags. Never use links. Never use markdown.
+Always be brief enough to fit in a tweet.
 
 **Agent Botega:**
 
@@ -237,6 +241,7 @@ global function askAgent(msg: Message)
         Data = response,
         ['Tweet-Id'] = id,
         Account = account,
+        ["Worker"] = worker,
     })
 
     if not isSummary then

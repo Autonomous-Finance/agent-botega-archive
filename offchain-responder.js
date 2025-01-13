@@ -216,8 +216,14 @@ async function getInferenceRequests(lastXRef) {
 
 async function getLlamaResponse(llamaState, prompt) {
   try {
-    // Reset session with empty chat history before each prompt
-    llamaState.session.setChatHistory([]);
+    // Create fresh context and session for each request
+    llamaState.context = await llamaState.model.createContext();
+    llamaState.session = new LlamaChatSession({
+      contextSequence: llamaState.context.getSequence(),
+      maxTokens: 280,
+      temperature: 0.7,
+      chatFormat: "chatml"
+    });
 
     // Ensure prompt is a string
     const cleanPrompt = String(prompt).trim();
@@ -236,19 +242,16 @@ async function getLlamaResponse(llamaState, prompt) {
     return response;
   } catch (error) {
     console.error('Error getting LLaMA response:', error);
-
-    // If we get an error, try to recreate the context and session
+    // If we get an error, try one more time with a fresh context
     try {
       llamaState.context = await llamaState.model.createContext();
       llamaState.session = new LlamaChatSession({
         contextSequence: llamaState.context.getSequence(),
-        maxTokens: 280
+        maxTokens: 280,
+        temperature: 0.7,
+        chatFormat: "chatml"
       });
-      // Store new clean chat history after recreation
-      cleanChatHistory = llamaState.session.getChatHistory();
-      llamaState.lastResponse = null;
 
-      // Try one more time with the fresh context
       const response = await llamaState.session.prompt(prompt);
       if (!response || response.trim().length === 0) {
         throw new Error('Empty response from LLaMA');

@@ -55,7 +55,9 @@ local function LlmInferenceSentence(msg: Message)
   msg.reply({
     Action = "LLM.Inference-Sentence-Success",
     Status = "Success",
-    Data = inference
+    Data = inference,
+    Worker = ao.id,
+    ['Original-Transaction'] = msg.Id
   })
 end
 
@@ -78,7 +80,7 @@ Handlers.add(
   'LLM.Prewarm',
   Handlers.utils.hasMatchingTag("Action", "LLM.Prewarm"),
   function(msg: Message)
-    Llama.setPrompt("You are a helpful assistant.")
+    Llama.setPrompt("You are Agent Botega. A sarcastic, witty, and bold AI agent that responds to tweets.")
     Llama.run(10)
     ao.send({
       Target = WORK_MASTER_PROCESS,

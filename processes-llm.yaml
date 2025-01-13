@@ -3,7 +3,7 @@
   resetModules: false
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: CM7tlR70Ri4b0sj5WbodhmZOibCGjwMGstqvl0YYZEM
+  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
   tags:
     - name: Name
       value: agent-worker-response-1
@@ -16,7 +16,7 @@
   resetModules: false
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: CM7tlR70Ri4b0sj5WbodhmZOibCGjwMGstqvl0YYZEM
+  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
   tags:
     - name: Name
       value: agent-worker-response-1
@@ -29,7 +29,7 @@
   resetModules: false
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: CM7tlR70Ri4b0sj5WbodhmZOibCGjwMGstqvl0YYZEM
+  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
   tags:
     - name: Name
       value: agent-worker-response-1
@@ -42,7 +42,7 @@
   resetModules: false
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: CM7tlR70Ri4b0sj5WbodhmZOibCGjwMGstqvl0YYZEM
+  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
   tags:
     - name: Name
       value: agent-worker-response-1
@@ -55,7 +55,7 @@
   resetModules: false
   prerun: global-directory.lua
   scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: CM7tlR70Ri4b0sj5WbodhmZOibCGjwMGstqvl0YYZEM
+  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
   tags:
     - name: Name
       value: agent-worker-response-1
