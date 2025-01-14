@@ -231,11 +231,21 @@ async function getLlamaResponse(llamaState, prompt) {
       throw new Error('Empty prompt received');
     }
 
-    const response = await llamaState.session.prompt(cleanPrompt);
+    let response = await llamaState.session.prompt(cleanPrompt);
 
     // Check for empty or whitespace-only response
     if (!response || response.trim().length === 0) {
       throw new Error('Empty response from LLaMA');
+    }
+
+    // Enforce token limit by truncating if necessary
+    const tokens = await llamaState.context.encode(response);
+    if (tokens.length > 280) {
+      console.log(`Response exceeded 280 tokens (${tokens.length}), truncating...`);
+      // Decode only the first 280 tokens
+      response = await llamaState.context.decode(tokens.slice(0, 280));
+      // Ensure we don't cut in the middle of a word/sentence
+      response = response.trim().replace(/[^.!?]+[.!?]?$/, '');
     }
 
     llamaState.lastResponse = response;
@@ -252,10 +262,19 @@ async function getLlamaResponse(llamaState, prompt) {
         chatFormat: "chatml"
       });
 
-      const response = await llamaState.session.prompt(prompt);
+      let response = await llamaState.session.prompt(prompt);
       if (!response || response.trim().length === 0) {
         throw new Error('Empty response from LLaMA');
       }
+
+      // Apply the same token limit enforcement to the retry
+      const tokens = await llamaState.context.encode(response);
+      if (tokens.length > 280) {
+        console.log(`Retry response exceeded 280 tokens (${tokens.length}), truncating...`);
+        response = await llamaState.context.decode(tokens.slice(0, 280));
+        response = response.trim().replace(/[^.!?]+[.!?]?$/, '');
+      }
+
       llamaState.lastResponse = response;
       return response;
     } catch (retryError) {
