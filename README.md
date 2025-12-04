@@ -1,73 +1,66 @@
-./server -m ~/Downloads/models/MN-12B-Starcannon-v2.Q4_K_M.gguf \
-    --ctx-size 8192 \
-    --n-gpu-layers 35 \
-    --port 8080
+# Agent Botega
 
-# Petition V2
+![Archived](https://img.shields.io/badge/status-archived-red)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-## Deployment
+> **ARCHIVAL NOTICE**: This project is no longer maintained, supported, or updated. It is provided as-is for educational and historical purposes.
 
-You can run the deploy script [`./deploy.sh`](deploy.sh) or check out [Deploy.md](Deploy.md) for manual instructions.
+## Overview
 
-Original README.md below:
+Agent Botega is an autonomous AI agent built on the **AO** computer (Arweave). It leverages a distributed architecture to perform tasks such as:
+- Monitoring and summarizing watchlists (e.g., social media or on-chain activity).
+- Generating embeddings for semantic search.
+- Running LLM inference via a worker pool.
+- Managing state and interactions through a message queue.
 
-# Starter Kit for *AO* Application Development with *Teal*
+## Architecture
 
-This starter kit includes tooling that allows application developers on *AO* to use *Teal* - ***Lua* with strong typing**.
+The system is composed of several specialized processes:
 
-It allows for a workflow similar to that in web development with *Typescript*, while catering to the requirements of *AO* (to have a single `.lua` output file to be loaded into an *AO* process)
+- **Agent Core (`agent-botega`)**: The main orchestration logic.
+- **Embedding DB (`embedding-db`)**: A vector database using `sqlite-vec` for storing and retrieving semantic data.
+- **LLM Embedding (`llm-embedding`)**: Generates vector embeddings for text inputs.
+- **LLM Inference (`llm-inference-worker`)**: A pool of workers running Llama models to generate text responses.
+- **Message Queue (`message-queue`)**: Manages asynchronous communication between components.
+- **Watchlist Summarizer (`summarize-watchlist`)**: Tracks and summarizes content from specific sources.
 
-## How to Use
+## Deployment & Usage
 
-1. `luarocks install tl && luarocks install cyan && luarocks install amalg` 
-2. Write your code in *Teal* (using `.tl` files)
-3. Add your modules into the Squishy file (used to generate the final amalgamation)
-4. Use `npm run build` to create your `main.lua` output
+**Note**: This repository is archived. The following instructions are for reference purposes.
 
+### Prerequisites
+- Node.js
+- Lua (with Teal)
+- AO tools (`aoform`, etc.)
 
+### Build
 
-## How It Works
+```bash
+npm install
+npm run build
+```
 
-[Teal](https://github.com/teal-language/tl) is a superset of *Lua* that allows for typed programming in *Lua*.
+### Configuration
 
-*Teal* relates to *Lua* as *Typescript* relates to *Javascript*.
+1. Generate a wallet: `npm run generate-wallet:main` (creates `.secret/wallet.json`)
+2. Update `global-directory.lua` with appropriate process IDs if deploying to an existing network, or leave as placeholders for a fresh deployment.
 
-[Cyan](https://github.com/teal-language/cyan) is the official build tool for teal.
+### Deployment
 
-[Squish](https://github.com/LuaDist/squish) is a tool that allows for the amalgamation of multiple *Lua* files into a single *Lua* file.
+Deployment is managed via `aoform`. See `package.json` for specific scripts:
 
-This project seeks to provide a workflow similar to that in web development with *Typescript*, while catering to the requirements of *AO* (to have a single `.lua` output file to be loaded into an *AO* process via AOform/Aoconnect)
+```bash
+# Deploy main components
+npm run deploy:main
 
-## AO-native modules and state
+# Deploy LLM components
+npm run deploy:llm
+```
 
-Two aspects about AO need to be considered:
+## Attribution
 
-1. Native modules like "ao", "json" ...
-2. Native global state like `ao`, `Handlers`, ... 
+Developed by **Autonomous Research**.
 
-This project includes an ao type definition for ao globals.
+## License
 
-### Adding more type definitions
-
-It's possible to include type definitions for external packages, similar to the type definitions in *Typescript*.
-
-See the [*Teal* docs](https://github.com/teal-language/tl?tab=readme-ov-file) for more information.
-
-Many packages already have existing type definitions: See the [Teal-types](https://github.com/teal-language/teal-types/) repo for more information.
-
-You can grab a type defintion from there and place it into src/<your project>/typedefs
-
-For developer convenience this starter kit **includes ao-native global state type definitions**. See `src/ao.d.tl` for details.
-
-### Using you own Lua modules
-If you wish to use packages/modules that are not natively typed you can place the lua file alongside a teal type defintion inside packages/<package name>/
-
-You can then require them inside your teal project as usual via `require("yourmodule.yourfile")`. Teal will use the type definition for checks while copying the actual lua file during the build process.
-
-To prevent Cyan from pruning these packages, add them into tlconfig.lua under the dont_prune section. Otherwise Cyan will warn about foreign files in the build dir and even prune/delete them if ran with the --prune flag.
-
-### Amalgamations
-For easier development we use squishy to produce a single output file in lua. Add your modules into the squishy file to configure this (optional).
-
-### Batteries included
-This project includes a [Teal bint](https://github.com/AutonomousResearch/teal-bint) implementation with typing support and increased type safety for big integer math and also a teal native implementation of the ao utils.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE.md) file for details.

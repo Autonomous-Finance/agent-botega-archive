@@ -1,7 +1,7 @@
 local handlers = require('summarize-watchlist.handlers')
 
 -- Initialize operator
-Operator = Operator or "yqRGaljOLb2IvKkYVa87Wdcc8m_4w6FI58Gej05gorA"
+Operator = Operator or "PLACEHOLDER_OPERATOR_ADDRESS"
 
 -- Initialize DB
 SummarizeWatchlist = SummarizeWatchlist or {

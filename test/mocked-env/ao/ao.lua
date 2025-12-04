@@ -95,7 +95,7 @@ local function newmodule(selfId)
     return {
       Id = '1234',
       Target = 'AOS',
-      Owner = "fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY",
+      Owner = "AUTHORITY_WALLET_ADDRESS",
       From = 'OWNER',
       Data = '1984',
       Tags = {},

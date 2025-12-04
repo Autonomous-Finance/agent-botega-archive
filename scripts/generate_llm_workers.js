@@ -14,7 +14,7 @@ async function main() {
         file: 'build/llm-inference-worker.lua',
         resetModules: false,
         prerun: 'global-directory.lua',
-        scheduler: '_GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA',
+        scheduler: 'SCHEDULER_PROCESS_ID',
         // module: 'BlucTh6AJQvcbhNPa1t1UpNgHTM7UEmR0czYdAdCxXg', // Old Llama Module
         module: 'yyghqOorzZZxuEaILaBVVt2BHkZoujCTxKj-_atX0SE', // Old Llama Module (Patched memory issue)
         // module: '7eiZkMWDUQmY1SBIpumzYR5_XhVMbnjmA27Xbyt4QxU', // New Llama Module (aos main)
@@ -25,7 +25,7 @@ async function main() {
           },
           {
             name: 'Authority',
-            value: 'fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY'
+            value: 'AUTHORITY_WALLET_ADDRESS'
           }
         ]
       })

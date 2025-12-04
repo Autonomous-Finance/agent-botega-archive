@@ -2,61 +2,61 @@
   file: build/agent-botega.lua
   resetModules: true
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  scheduler: SCHEDULER_PROCESS_ID
   # AOS main build (once prepend)
-  module: yCHiMaF2IujRQRd94SeZo8BkSaqFRSvZv0E-VPaX_e8
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: Agent-Botega
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 - name: agent-db
   file: build/embedding-db.lua
   resetModules: true
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
+  scheduler: SCHEDULER_PROCESS_ID
   # sqlite-vec
-  module: pD-cqtQHYf3e3K4uiFeZgXoMZIMBLcVOX8UBypESmGo
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: Embedding-DB
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 - name: embedding-1
   file: build/llm-embedding.lua
   resetModules: true
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: d5i1D7MmP23Lmj0OdEAo329skLsbxXSWaNFh0R8xCbE
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: agent-embedding-1
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 - name: message-queue
   file: build/message-queue.lua
   resetModules: true
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: GuzQrkf50rBUqz3uUgjOIFOL1XmW9nSNysTBC-wyiWM
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: Message-Queue
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 
 - name: summarize-watchlist
   file: build/summarize-watchlist.lua
   resetModules: true
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: yCHiMaF2IujRQRd94SeZo8BkSaqFRSvZv0E-VPaX_e8
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: Summarize-Watchlist
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS

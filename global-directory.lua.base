@@ -1,6 +1,0 @@
-package.preload["aoform.directory"] = function()
-  return {
-    ["main-agent"] = "placeholder1",
-    ["main-agent-db"] = "placeholder2",
-  }
-end

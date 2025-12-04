@@ -12,4 +12,4 @@ npm run deploy:main
 npm run deploy:llm
 npm run deploy:main
 
-echo "now, run 'npm run aos:main Llama-King' and execute 'Init()'"
+echo "now, run 'npm run aos:main Agent-Process' and execute 'Init()'"

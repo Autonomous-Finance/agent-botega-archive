@@ -2,62 +2,62 @@
   file: build/llm-inference-worker.lua
   resetModules: false
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: agent-worker-response-1
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 
 - name: response-2
   file: build/llm-inference-worker.lua
   resetModules: false
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: agent-worker-response-1
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 
 - name: response-3
   file: build/llm-inference-worker.lua
   resetModules: false
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: agent-worker-response-1
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 
 - name: response-4
   file: build/llm-inference-worker.lua
   resetModules: false
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: agent-worker-response-1
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
 
 
 - name: response-5
   file: build/llm-inference-worker.lua
   resetModules: false
   prerun: global-directory.lua
-  scheduler: _GQ33BkPtZrqxA84vM8Zk-N2aO0toNNu_C-l-rawrBA
-  module: XOTbCyybmJKI9aehkcM9ZVtXjNoXbTOYs4hKi3Spw4k
+  scheduler: SCHEDULER_PROCESS_ID
+  module: MODULE_PROCESS_ID
   tags:
     - name: Name
       value: agent-worker-response-1
     - name: Authority
-      value: fcoN_xJeisVsPXA-trzVAuIiqO3ydLQxM-L4XbrQKzY
+      value: AUTHORITY_WALLET_ADDRESS
